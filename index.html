@@ -529,14 +529,23 @@ window.EXAM = {
   ]
 };
 
-/* 2026 年 10–12 月考試期（監管局公佈） */
+/* 最新考試期：2027 年 1–3 月（監管局 2026-11-13 更新） */
 window.EXAM_SCHEDULE = {
-  examDate: "2026-12-15",
-  examTime: "下午 2 時 30 分",
-  openReg: "2026-11-10",
-  closePost: "2026-11-24",
-  closeOnline: "2026-12-01",
-  results: "2027-01-06"
+  label: "2027 年 1–3 月",
+  session: "P71180327",
+  examDate: "2027-03-18",
+  examDay: "星期四",
+  examTime: "下午 2 時 30 分至 5 時 30 分",
+  openReg: "2027-02-11",
+  openRegNote: "當日上午 9 時起",
+  closePost: "2027-02-25",
+  closeOnline: "2027-03-04",
+  changeLang: "2027-03-04",
+  results: "",
+  note:
+    "報名只接受**網上報名**及**郵遞報名**，不設親身或委託他人代為報名。名額以**先到先得**方法分配，額滿會提早截止。" +
+    "郵遞報名只受理**郵戳日期在報名期內**、並在報名期內收到的申請；表格沒有註明**考試場次編號**者不獲處理。",
+  updated: "2026-11-13"
 };
 
 </script>
@@ -8812,7 +8821,7 @@ window.FORMS = [
   const KEY = "eaqe.v1";
   const DEFAULT_STORE = {
     v: 1,
-    settings: { examDate: "2026-12-15", theme: "light", shuffleOpts: true },
+    settings: { examDate: "2027-03-18", theme: "light", shuffleOpts: true },
     stats: {},          // qid -> {a,c,w,s}
     notesRead: {},      // noteId -> ts
     mocks: [],          // {id, ts, score, p1, p2, total, pass, secs, answers}
@@ -8825,11 +8834,17 @@ window.FORMS = [
       const raw = localStorage.getItem(KEY);
       if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STORE));
       const o = JSON.parse(raw);
-      return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STORE)), o, {
+      const st = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STORE)), o, {
         settings: Object.assign({}, DEFAULT_STORE.settings, o.settings || {})
       });
+      // 舊紀錄的考試日期如已過去，自動改用監管局最新公布的考期
+      const next = (window.EXAM_SCHEDULE || {}).examDate;
+      const d = st.settings.examDate;
+      if (next && d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d < todayKeyStatic()) st.settings.examDate = next;
+      return st;
     } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_STORE)); }
   }
+  function todayKeyStatic() { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   function todayKey() { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
   function touchStreak() {
@@ -9100,23 +9115,29 @@ window.FORMS = [
     const s = window.EXAM_SCHEDULE;
     if (!s) return "";
     const daysTo = (d) => Math.ceil((new Date(d + "T00:00:00+08:00").getTime() - Date.now()) / 86400000);
-    const reg = daysTo(s.openReg), exam = daysTo(s.examDate);
+    const left = (d) => (daysTo(d) >= 0 ? "距今 " + daysTo(d) + " 天" : "已過");
     const items = [
-      ["報名開始", s.openReg, reg >= 0 ? "距今 " + reg + " 天" : "已開始"],
-      ["郵寄截止", s.closePost, daysTo(s.closePost) >= 0 ? "距今 " + daysTo(s.closePost) + " 天" : "已截止"],
-      ["網上截止", s.closeOnline, daysTo(s.closeOnline) >= 0 ? "距今 " + daysTo(s.closeOnline) + " 天" : "已截止"],
-      ["考試日期", s.examDate, exam >= 0 ? "距今 " + exam + " 天" : "已舉行"],
-      ["成績發放", s.results, ""]
+      ["報名開始", s.openReg, left(s.openReg)],
+      ["郵寄截止", s.closePost, left(s.closePost)],
+      ["網上截止", s.closeOnline, left(s.closeOnline)],
+      ["考試日期", s.examDate, left(s.examDate)]
     ];
     return '<div class="card pad" style="margin-top:16px;border-color:color-mix(in srgb,var(--gold) 34%,var(--line))">' +
-      '<div class="between"><div><h3 style="font-size:15px">最新考試期 · 2026 年 10–12 月</h3>' +
-      '<div class="tiny muted">資料來源：地產代理監管局公佈的考試時間表（' + esc(s.examTime || "") + " 開考）</div></div>" +
+      '<div class="between"><div><h3 style="font-size:15px">最新考試期 · ' + esc(s.label || "") + '</h3>' +
+      '<div class="tiny muted">資料來源：地產代理監管局考試時間表（' + esc(s.examTime || "") + (s.examDay ? "，" + esc(s.examDay) : "") + "）</div></div>" +
       '<a class="btn sm" href="#/exam">詳情 →</a></div>' +
       '<div class="grid g4" style="margin-top:12px">' +
-      items.slice(0, 4).map((it) => '<div><div class="tiny muted">' + it[0] + '</div><div style="font-weight:700;font-size:14px" class="num">' + it[1] +
+      items.map((it) => '<div><div class="tiny muted">' + it[0] + '</div><div style="font-weight:700;font-size:14px" class="num">' + it[1] +
         '</div><div class="tiny" style="color:var(--gold)">' + esc(it[2]) + "</div></div>").join("") +
       "</div>" +
-      '<div class="tiny muted" style="margin-top:10px">報名由 ' + esc(s.openReg) + " 上午 9 時開始，名額先到先得；若額滿會提早截止。以上日期或會更改，報考前請查閱監管局網頁。</div>" +
+      (s.note ? '<div class="callout tip" style="margin-top:10px"><div class="ct">◆ 報名安排</div>' + md(s.note) + "</div>" : "") +
+      '<div class="tiny muted" style="margin-top:10px">' +
+        (s.session ? "考試場次編號：<b>" + esc(s.session) + "</b>　·　" : "") +
+        "報名由 " + esc(s.openReg) + (s.openRegNote ? esc(s.openRegNote) : " 上午 9 時") + "開始，名額先到先得；若額滿會提早截止。" +
+        (s.changeLang ? "　更改試題語文截止：" + esc(s.changeLang) + "（須付行政費）。" : "") +
+        (s.updated ? "　資料更新：" + esc(s.updated) + "。" : "") +
+        "以上日期或會更改，報考前請查閱監管局網頁。" +
+      "</div>" +
       "</div>";
   }
   function stat(k, v, d) {
@@ -9132,6 +9153,7 @@ window.FORMS = [
         "<h2 style=\"font-size:19px\">" + esc(E.title || "地產代理資格考試（EAQE）") + "</h2>" +
         '<p class="sub" style="margin-top:6px">' + md(E.intro || "") + "</p>" +
       "</div>" +
+      scheduleCard() +
 
       '<div class="grid g2" style="margin-top:14px;align-items:start">' +
         '<div class="card pad"><h3 style="font-size:15px;margin-bottom:10px">考試模式</h3>' +
