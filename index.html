@@ -8819,6 +8819,8 @@ window.FORMS = [
 
   /* ------------------------------ 儲存 ------------------------------ */
   const KEY = "eaqe.v1";
+  const SCHED_VERSION = 2;                        // 考期資料版本：每次官方更新時間表就 +1
+  const LEGACY_EXAM_DATES = ["2026-12-15"];       // 舊版預設考期（未經用戶自訂者會自動對齊最新）
   const DEFAULT_STORE = {
     v: 1,
     settings: { examDate: "2027-03-18", theme: "light", shuffleOpts: true },
@@ -8829,6 +8831,7 @@ window.FORMS = [
     streak: { days: [], last: null }
   };
   let S = load();
+  if (S.__migrated) { delete S.__migrated; save(); }
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
@@ -8837,10 +8840,18 @@ window.FORMS = [
       const st = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STORE)), o, {
         settings: Object.assign({}, DEFAULT_STORE.settings, o.settings || {})
       });
-      // 舊紀錄的考試日期如已過去，自動改用監管局最新公布的考期
+      // 考期資料更新：把「沿用舊預設」或「已過去」的考試日期對齊監管局最新公布
       const next = (window.EXAM_SCHEDULE || {}).examDate;
       const d = st.settings.examDate;
-      if (next && d && /^\d{4}-\d{2}-\d{2}$/.test(d) && d < todayKeyStatic()) st.settings.examDate = next;
+      const stale = next && d && (/^\d{4}-\d{2}-\d{2}$/.test(d)) &&
+        (d < todayKeyStatic() || LEGACY_EXAM_DATES.indexOf(d) >= 0);
+      const storedV = (o.settings && o.settings.schedV) || 0;
+      if (storedV < SCHED_VERSION) {
+        if (stale) { st.settings.examDate = next; st.__migrated = true; }
+        st.settings.schedV = SCHED_VERSION;
+      } else if (next && d && d < todayKeyStatic()) {
+        st.settings.examDate = next; st.__migrated = true;
+      }
       return st;
     } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_STORE)); }
   }
