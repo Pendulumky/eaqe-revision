@@ -290,6 +290,7 @@ table.tb tr:nth-child(even) td{background:color-mix(in srgb,var(--line) 28%,tran
 .opt{
   display:flex;gap:11px;align-items:flex-start;padding:11px 14px;border-radius:11px;
   border:1.5px solid var(--line-2);background:var(--card);text-align:left;width:100%;
+  min-height:48px;touch-action:manipulation;
   transition:border-color .12s,background .12s,transform .08s;
 }
 .opt:hover:not(.dis){border-color:var(--brand);background:var(--brand-soft)}
@@ -387,7 +388,12 @@ html[data-theme="dark"] .doc{background:#e9e4d8;color:#1a1a1a}
 .modal.on{display:grid}
 .modal .box{background:var(--card);border-radius:16px;max-width:560px;width:100%;padding:24px;box-shadow:var(--shadow-lg);max-height:92vh;overflow:auto}
 .modal .box.wide{max-width:1040px;padding:20px 22px}
-.case-doc-wrap{margin-top:10px;max-height:430px;overflow:auto;border:1px solid #d7d0be;border-radius:10px}
+.case-doc-wrap{margin-top:10px;max-height:460px;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid #d7d0be;border-radius:10px}
+.sync-ind{font-size:11.5px;padding:3px 8px;border-radius:14px;color:var(--green)}
+.sync-ind.busy{color:var(--gold)}
+.sync-ind.err{color:var(--red)}
+.sync-in{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.sync-in input{flex:1;min-width:220px;padding:9px 12px;font-size:13.5px}
 .case-doc-wrap .doc{border:0;border-radius:0;box-shadow:none;padding:18px 20px}
 .doc .lr-meta{font-size:11.5px;color:#333;line-height:1.55;margin-bottom:10px;border-bottom:1px solid #c5beae;padding-bottom:8px}
 .doc .lr-sec{margin:14px 0 4px;padding:3px 0;border-bottom:1.5px solid #444;font-family:"Noto Sans HK","Microsoft JhengHei",sans-serif;font-size:13px;font-weight:700;letter-spacing:.03em;text-align:center}
@@ -474,6 +480,7 @@ html[data-theme="dark"] .doc{background:#e9e4d8;color:#1a1a1a}
       <button class="switch" id="themeBtn" title="切換深色模式" aria-label="切換深色模式"></button>
       <span class="tiny muted">深色模式</span>
       <span class="spacer"></span>
+      <button class="btn ghost sm sync-ind" id="syncBadgeDesk" data-act="quickSync" title="雲端同步狀態" style="display:none">☁</button>
       <a class="tiny muted" href="#/settings" title="設定">⚙</a>
     </div>
   </aside>
@@ -483,6 +490,7 @@ html[data-theme="dark"] .doc{background:#e9e4d8;color:#1a1a1a}
       <button class="btn ghost sm" id="menuBtn" aria-label="選單">☰</button>
       <strong style="font-size:14px">地產代理資格考試溫習站</strong>
       <span class="spacer"></span>
+      <button class="btn ghost sm sync-ind" id="syncBadgeMob" data-act="quickSync" title="雲端同步狀態" style="display:none">☁</button>
       <a class="btn ghost sm" href="#/settings">⚙</a>
     </div>
     <div class="nav-backdrop" id="navBackdrop"></div>
@@ -21535,22 +21543,27 @@ window.FORMS = [
   const LEGACY_EXAM_DATES = ["2026-12-15"];       // 舊版預設考期（未經用戶自訂者會自動對齊最新）
   const DEFAULT_STORE = {
     v: 1,
+    updatedAt: 0,
+    resetAt: 0,
+    statsResetAt: 0,
     settings: { examDate: "2027-03-18", theme: "light", shuffleOpts: true },
     stats: {},          // qid -> {a,c,w,s}
     notesRead: {},      // noteId -> ts
     mocks: [],          // {id, ts, score, p1, p2, total, pass, secs, answers}
     flags: {},          // qid -> ts  標記／待重溫
+    flagsOff: {},       // qid -> ts  取消標記時間（供跨裝置同步）
     streak: { days: [], last: null }
   };
   let S = load();
-  if (S.__migrated) { delete S.__migrated; save(); }
+  if (S.__migrated) { delete S.__migrated; save(true); }
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
       if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STORE));
       const o = JSON.parse(raw);
       const st = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STORE)), o, {
-        settings: Object.assign({}, DEFAULT_STORE.settings, o.settings || {})
+        settings: Object.assign({}, DEFAULT_STORE.settings, o.settings || {}),
+        flagsOff: Object.assign({}, o.flagsOff || {})
       });
       // 考期資料更新：把「沿用舊預設」或「已過去」的考試日期對齊監管局最新公布
       const next = (window.EXAM_SCHEDULE || {}).examDate;
@@ -21568,7 +21581,291 @@ window.FORMS = [
     } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_STORE)); }
   }
   function todayKeyStatic() { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  function saveLocalOnly() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  function save(skipSync) {
+    S.updatedAt = Date.now();
+    saveLocalOnly();
+    if (!skipSync) scheduleSync();
+  }
+
+  /* ------------------------------ 雲端同步（GitHub Secret Gist） ------------------------------ */
+  const SYNC_KEY = "eaqe.sync.v1";
+  const SYNC_FILE = "eaqe-progress.json";
+  const SYNC_DESC = "EAQE 溫習站學習進度同步（自動建立，請勿刪除）";
+  const DEFAULT_SYNC = { token: "", gistId: "", auto: true, lastSync: 0, lastErr: "", user: "" };
+  let SYNC = loadSync();
+  let syncBusy = false, syncPending = false, syncTimer = null;
+
+  function loadSync() {
+    try {
+      const raw = localStorage.getItem(SYNC_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_SYNC);
+      return Object.assign({}, DEFAULT_SYNC, JSON.parse(raw) || {});
+    } catch (e) { return Object.assign({}, DEFAULT_SYNC); }
+  }
+  function saveSync() { try { localStorage.setItem(SYNC_KEY, JSON.stringify(SYNC)); } catch (e) { } }
+
+  function encodePairCode(token, gistId) {
+    const payload = JSON.stringify({ t: token, g: gistId || "" });
+    return "EAQE-SYNC:" + btoa(unescape(encodeURIComponent(payload)));
+  }
+  function parseSyncInput(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return null;
+    if (s.indexOf("EAQE-SYNC:") === 0) {
+      try {
+        const obj = JSON.parse(decodeURIComponent(escape(atob(s.slice(10).trim()))));
+        if (obj && obj.t) return { token: String(obj.t).trim(), gistId: String(obj.g || "").trim() };
+      } catch (e) { return null; }
+      return null;
+    }
+    return { token: s, gistId: "" };
+  }
+
+  function normStore(o) {
+    const base = JSON.parse(JSON.stringify(DEFAULT_STORE));
+    if (!o || typeof o !== "object") return base;
+    const out = Object.assign(base, o);
+    out.settings = Object.assign({}, DEFAULT_STORE.settings, o.settings || {});
+    out.stats = (o.stats && typeof o.stats === "object") ? o.stats : {};
+    out.notesRead = (o.notesRead && typeof o.notesRead === "object") ? o.notesRead : {};
+    out.mocks = Array.isArray(o.mocks) ? o.mocks : [];
+    out.flags = (o.flags && typeof o.flags === "object") ? o.flags : {};
+    out.flagsOff = (o.flagsOff && typeof o.flagsOff === "object") ? o.flagsOff : {};
+    out.streak = (o.streak && Array.isArray(o.streak.days)) ? { days: o.streak.days.slice(), last: o.streak.last || null } : { days: [], last: null };
+    return out;
+  }
+
+  function mergeStore(localRaw, remoteRaw) {
+    const L = normStore(localRaw), R = normStore(remoteRaw);
+    const keepTheme = L.settings.theme || "light";
+    if ((L.resetAt || 0) > (R.resetAt || 0)) { L.settings.theme = keepTheme; return L; }
+    if ((R.resetAt || 0) > (L.resetAt || 0)) { R.settings.theme = keepTheme; return R; }
+
+    const out = normStore(null);
+    out.resetAt = Math.max(L.resetAt || 0, R.resetAt || 0);
+    out.statsResetAt = Math.max(L.statsResetAt || 0, R.statsResetAt || 0);
+    out.updatedAt = Math.max(L.updatedAt || 0, R.updatedAt || 0);
+    out.settings = Object.assign({}, (R.updatedAt || 0) > (L.updatedAt || 0) ? R.settings : L.settings, { theme: keepTheme });
+
+    // 筆記已讀：聯集合併
+    const nKeys = new Set(Object.keys(L.notesRead).concat(Object.keys(R.notesRead)));
+    nKeys.forEach((k) => {
+      const v = Math.max(Number(L.notesRead[k] || 0), Number(R.notesRead[k] || 0));
+      if (v) out.notesRead[k] = v;
+    });
+
+    // 學習日數：聯集去重排序
+    const daySet = new Set((L.streak.days || []).concat(R.streak.days || []));
+    const days = Array.from(daySet).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().slice(-400);
+    out.streak = { days: days, last: days.length ? days[days.length - 1] : null };
+
+    // 題庫統計、模擬成績、標記：尊重較新的 statsResetAt
+    if ((L.statsResetAt || 0) > (R.statsResetAt || 0)) {
+      out.stats = JSON.parse(JSON.stringify(L.stats));
+      out.mocks = JSON.parse(JSON.stringify(L.mocks));
+      out.flags = JSON.parse(JSON.stringify(L.flags));
+      out.flagsOff = JSON.parse(JSON.stringify(L.flagsOff));
+    } else if ((R.statsResetAt || 0) > (L.statsResetAt || 0)) {
+      out.stats = JSON.parse(JSON.stringify(R.stats));
+      out.mocks = JSON.parse(JSON.stringify(R.mocks));
+      out.flags = JSON.parse(JSON.stringify(R.flags));
+      out.flagsOff = JSON.parse(JSON.stringify(R.flagsOff));
+    } else {
+      const qKeys = new Set(Object.keys(L.stats).concat(Object.keys(R.stats)));
+      qKeys.forEach((k) => {
+        const a = L.stats[k], b = R.stats[k];
+        if (!a) { out.stats[k] = Object.assign({}, b); return; }
+        if (!b) { out.stats[k] = Object.assign({}, a); return; }
+        const pick = (b.a > a.a || (b.a === a.a && (b.s || 0) > (a.s || 0))) ? b : a;
+        out.stats[k] = Object.assign({}, pick);
+      });
+      const mMap = {};
+      L.mocks.concat(R.mocks).forEach((m) => {
+        if (!m || !m.id || !m.ts) return;
+        mMap[m.id + ":" + m.ts] = m;
+      });
+      out.mocks = Object.values(mMap).sort((x, y) => (x.ts || 0) - (y.ts || 0));
+      const fKeys = new Set(Object.keys(L.flags).concat(Object.keys(R.flags), Object.keys(L.flagsOff), Object.keys(R.flagsOff)));
+      fKeys.forEach((k) => {
+        const onTs = Math.max(Number(L.flags[k] || 0), Number(R.flags[k] || 0));
+        const offTs = Math.max(Number(L.flagsOff[k] || 0), Number(R.flagsOff[k] || 0));
+        if (onTs > offTs && onTs > 0) out.flags[k] = onTs;
+        else if (offTs > 0) out.flagsOff[k] = offTs;
+      });
+    }
+    return out;
+  }
+
+  function storeContentSig(st) {
+    const c = normStore(st);
+    delete c.updatedAt;
+    delete c.settings.theme;
+    return JSON.stringify(c);
+  }
+
+  function updateSyncBadges(state) {
+    const els = [$("#syncBadgeDesk"), $("#syncBadgeMob")].filter(Boolean);
+    els.forEach((el) => {
+      if (!SYNC.token) { el.style.display = "none"; return; }
+      el.style.display = "";
+      el.classList.remove("busy", "err");
+      if (state === "busy") { el.classList.add("busy"); el.textContent = "☁ 同步中"; el.title = "正在與雲端同步…"; }
+      else if (state === "err" || SYNC.lastErr) { el.classList.add("err"); el.textContent = "☁ 離線"; el.title = SYNC.lastErr || "暫未連線，點按重試同步"; }
+      else { el.textContent = "☁ 已同步"; el.title = SYNC.lastSync ? ("上次同步：" + new Date(SYNC.lastSync).toLocaleString("zh-HK") + "（點按立即同步）") : "點按立即同步"; }
+    });
+  }
+
+  async function ghReq(path, opt) {
+    const o = opt || {};
+    const headers = { "Authorization": "Bearer " + SYNC.token, "Accept": "application/vnd.github+json" };
+    if (o.body) headers["Content-Type"] = "application/json";
+    const res = await fetch("https://api.github.com" + path, { method: o.method || "GET", headers: headers, body: o.body });
+    if (res.status === 401 || res.status === 403) throw new Error("GitHub 金鑰無效或未勾選 gist 權限");
+    if (res.status === 404) return { __notFound: true };
+    if (!res.ok) throw new Error("GitHub 同步失敗（HTTP " + res.status + "）");
+    return res.json();
+  }
+
+  function canQuietRefresh() {
+    const h = (location.hash || "#/home").split("?")[0];
+    if (MK || (PR && !PR.finished)) return false;
+    return h === "#/home" || h === "#/stats" || h === "#/settings" || h === "#/mock" || h === "#/notes" || h.indexOf("#/notes/") === 0;
+  }
+
+  async function syncNow(opts) {
+    const o = opts || {};
+    if (!SYNC.token) return false;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      SYNC.lastErr = "目前處於離線狀態，恢復連線後將自動同步";
+      saveSync(); updateSyncBadges("err");
+      if (!o.quiet) toast(SYNC.lastErr, 2600);
+      return false;
+    }
+    if (syncBusy) { syncPending = true; return false; }
+    syncBusy = true;
+    updateSyncBadges("busy");
+    try {
+      let gist = null;
+      const bust = "_=" + Date.now();
+      if (SYNC.gistId) {
+        const g = await ghReq("/gists/" + encodeURIComponent(SYNC.gistId) + "?" + bust);
+        if (g && !g.__notFound) gist = g;
+        else { SYNC.gistId = ""; saveSync(); }
+      }
+      if (!gist) {
+        const list = await ghReq("/gists?per_page=100&" + bust);
+        if (Array.isArray(list)) {
+          const hit = list.find((g) => g && g.files && g.files[SYNC_FILE]);
+          if (hit) {
+            SYNC.gistId = hit.id;
+            gist = await ghReq("/gists/" + encodeURIComponent(hit.id) + "?" + bust);
+          }
+        }
+      }
+      if (!gist) {
+        const created = await ghReq("/gists", {
+          method: "POST",
+          body: JSON.stringify({
+            description: SYNC_DESC,
+            public: false,
+            files: { [SYNC_FILE]: { content: JSON.stringify(S, null, 2) } }
+          })
+        });
+        SYNC.gistId = created.id;
+        SYNC.user = (created.owner && created.owner.login) || SYNC.user;
+        SYNC.lastSync = Date.now();
+        SYNC.lastErr = "";
+        saveSync(); updateSyncBadges("ok");
+        if (!o.quiet) toast("雲端同步已建立並上傳進度");
+        if (location.hash === "#/settings") viewSettings();
+        return true;
+      }
+
+      if (gist.owner && gist.owner.login) SYNC.user = gist.owner.login;
+      let remoteText = "";
+      const f = gist.files && gist.files[SYNC_FILE];
+      if (f) {
+        if (f.truncated && f.raw_url) {
+          const rr = await fetch(f.raw_url);
+          remoteText = await rr.text();
+        } else {
+          remoteText = f.content || "";
+        }
+      }
+      let remoteObj = null;
+      try { remoteObj = remoteText ? JSON.parse(remoteText) : null; } catch (e) { remoteObj = null; }
+
+      const beforeSig = storeContentSig(S);
+      const remoteSig = remoteObj ? storeContentSig(remoteObj) : "";
+      const merged = remoteObj ? mergeStore(S, remoteObj) : normStore(S);
+      const mergedSig = storeContentSig(merged);
+
+      const localChanged = mergedSig !== beforeSig;
+      const remoteChanged = !remoteObj || mergedSig !== remoteSig || !!o.forcePush;
+
+      if (localChanged) {
+        S = merged;
+        saveLocalOnly();
+      }
+      if (remoteChanged) {
+        merged.updatedAt = Date.now();
+        S = merged;
+        saveLocalOnly();
+        await ghReq("/gists/" + encodeURIComponent(SYNC.gistId), {
+          method: "PATCH",
+          body: JSON.stringify({
+            description: SYNC_DESC,
+            files: { [SYNC_FILE]: { content: JSON.stringify(S, null, 2) } }
+          })
+        });
+      }
+
+      SYNC.lastSync = Date.now();
+      SYNC.lastErr = "";
+      saveSync(); updateSyncBadges("ok");
+      if (localChanged && canQuietRefresh()) route();
+      else if (location.hash === "#/settings") viewSettings();
+      if (!o.quiet) toast(localChanged ? "已同步並合併雲端最新進度" : "雲端進度已同步");
+      return true;
+    } catch (e) {
+      SYNC.lastErr = (e && e.message) ? e.message : "同步失敗，請稍後再試";
+      saveSync(); updateSyncBadges("err");
+      if (location.hash === "#/settings") viewSettings();
+      if (!o.quiet) toast(SYNC.lastErr, 3000);
+      return false;
+    } finally {
+      syncBusy = false;
+      if (syncPending) {
+        syncPending = false;
+        setTimeout(() => syncNow({ quiet: true }), 1200);
+      }
+    }
+  }
+
+  function scheduleSync() {
+    if (!SYNC.token || !SYNC.auto) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => syncNow({ quiet: true }), 4000);
+  }
+
+  function copyText(str) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(str).then(() => true).catch(() => copyFallback(str));
+    }
+    return Promise.resolve(copyFallback(str));
+  }
+  function copyFallback(str) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = str; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-9999px";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
   function todayKey() { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
   function touchStreak() {
     const t = todayKey();
@@ -23328,18 +23625,58 @@ window.FORMS = [
 
   /* ------------------------------ 設定 ------------------------------ */
   function viewSettings() {
+    const synced = !!SYNC.token;
+    const lastTxt = SYNC.lastSync ? new Date(SYNC.lastSync).toLocaleString("zh-HK") : "尚未同步";
+    const statusPill = synced
+      ? (SYNC.lastErr ? '<span class="pill red">連線異常</span>' : '<span class="pill green">已連線' + (SYNC.user ? " · @" + esc(SYNC.user) : "") + "</span>")
+      : '<span class="pill gray">未啟用（僅存本機）</span>';
+
     $("#view").innerHTML =
+      '<div class="card pad" style="margin-bottom:14px">' +
+        '<div class="between"><div><h3 style="font-size:15.5px">☁ 跨裝置雲端同步（電腦 · 平板 · 手機）</h3>' +
+          '<p class="small sub" style="margin:4px 0 0">使用你自己的私人 GitHub Gist 免費同步刷題統計、錯題本、已讀筆記與模擬考成績，多裝置自動智能合併、互不覆蓋。</p></div>' +
+          statusPill + "</div>" +
+        (synced
+          ? '<div class="callout tip" style="margin-top:12px"><div class="ct">◆ 同步狀態</div>' +
+              '上次同步：<b>' + esc(lastTxt) + "</b>" +
+              (SYNC.gistId ? '　·　Gist ID：<code class="mono">' + esc(SYNC.gistId.slice(0, 10)) + "…</code>" : "") +
+              (SYNC.lastErr ? '<div style="color:var(--red);margin-top:4px">▲ ' + esc(SYNC.lastErr) + "</div>" : "") +
+            "</div>" +
+            '<div class="row" style="margin:10px 0"><span class="small">作答及開啟頁面時自動同步</span><span class="spacer"></span>' +
+              '<button class="switch' + (SYNC.auto ? " on" : "") + '" id="syncAutoBtn"></button></div>' +
+            '<div class="btn-row" style="margin-top:10px">' +
+              '<button class="btn primary" id="syncNowBtn">立即同步</button>' +
+              '<button class="btn" id="syncCopyPairBtn">📋 複製配對碼（給平板／手機）</button>' +
+              '<button class="btn danger" id="syncDisconnectBtn">中斷此裝置同步</button>' +
+            "</div>" +
+            '<p class="tiny muted" style="margin-top:8px">要讓平板（如 Tab S7 FE）或手機同步：按「複製配對碼」，傳到該裝置貼入本頁即可，無須再登入 GitHub。金鑰只存於你本機瀏覽器，不會寫入公開網頁。</p>'
+          : '<div class="sync-in">' +
+              '<input id="syncTokenIn" type="password" placeholder="貼上 GitHub Token（ghp_…）或他機「配對碼」（EAQE-SYNC:…）" autocomplete="off">' +
+              '<button class="btn ghost sm" id="syncEyeBtn" title="顯示／隱藏">👁</button>' +
+              '<button class="btn primary" id="syncConnectBtn">連線並同步</button>' +
+            "</div>" +
+            '<p class="tiny muted" style="margin-top:6px">金鑰只存於你自己的瀏覽器本機，不會上傳至公開網站；沒有網絡時仍可照常離線溫習。</p>') +
+        '<details style="margin-top:12px"><summary class="small" style="cursor:pointer;font-weight:600;color:var(--brand-ink)">📖 30 秒免費設定教學（電腦 → 平板／手機）</summary>' +
+          '<ol class="small sub" style="padding-left:20px;margin:8px 0 0;line-height:1.85">' +
+            '<li>點按打開 <a href="https://github.com/settings/tokens/new?scopes=gist&description=EAQE-Revision-Sync" target="_blank" rel="noopener">GitHub 產生金鑰頁面 ↗</a>（已自動為你只勾選 <b>gist</b> 單一權限）。</li>' +
+            '<li>Expiration 建議選 <b>No expiration</b>（永不過期），拉到底部按 <b>Generate token</b>。</li>' +
+            '<li>複製產生的 <code class="mono">ghp_…</code> 金鑰，貼入上方輸入框並按「連線並同步」。</li>' +
+            '<li>連線後按「複製配對碼」，傳到你的平板（Tab S7 FE）或手機，開啟本站「設定」頁貼上即完成配對！</li>' +
+          "</ol></details>" +
+      "</div>" +
+
       '<div class="grid g2" style="align-items:start">' +
         '<div class="card pad"><h3 style="font-size:15px;margin-bottom:10px">考試日期</h3>' +
           '<input id="examDate" type="date" value="' + esc(S.settings.examDate || "") + '" style="padding:9px 12px;border:1px solid var(--line-2);border-radius:10px">' +
           '<p class="tiny muted" style="margin-top:8px">用於首頁倒數。以監管局公佈的考試日期為準。</p>' +
           '<div class="hr"></div><h3 style="font-size:15px;margin-bottom:10px">外觀</h3>' +
-          '<div class="row"><span class="small">深色模式</span><span class="spacer"></span><button class="switch' + (S.settings.theme === "dark" ? " on" : "") + '" data-act="theme"></button></div>' +
+          '<div class="row"><span class="small">深色模式（各裝置獨立）</span><span class="spacer"></span><button class="switch' + (S.settings.theme === "dark" ? " on" : "") + '" data-act="theme"></button></div>' +
         "</div>" +
-        '<div class="card pad"><h3 style="font-size:15px;margin-bottom:10px">資料備份</h3>' +
-          '<p class="small sub">學習紀錄只儲存在本機瀏覽器。換裝置前可先匯出備份。</p>' +
+        '<div class="card pad"><h3 style="font-size:15px;margin-bottom:10px">資料備份與重置</h3>' +
+          '<p class="small sub">可隨時匯出 JSON 檔案作離線備份（不含同步金鑰）；如啟用雲端同步，重置動作亦會同步至其他裝置。</p>' +
           '<div class="btn-row" style="margin-top:8px"><button class="btn" data-act="export">匯出 JSON</button>' +
           '<button class="btn" data-act="import">匯入</button>' +
+          '<button class="btn" data-act="resetStats">僅重置刷題與模擬</button>' +
           '<button class="btn danger" data-act="reset">清除全部紀錄</button></div>' +
           '<input type="file" id="fileIn" accept="application/json" style="display:none">' +
         "</div>" +
@@ -23347,6 +23684,51 @@ window.FORMS = [
       '<div class="card pad" style="margin-top:14px"><h3 style="font-size:15px">關於本站</h3>' +
         '<p class="small sub" style="margin-top:6px">本溫習站按地產代理監管局《考試手冊》的八個內容綱要編排，法例內容摘錄自香港電子法律（e-Legislation）經核證文本，並以繁體中文撰寫；英文原詞以括號附註。土地查冊等英文文件保留原文。</p>' +
         '<p class="tiny muted">本網站為個人溫習用途，並非監管局的官方材料，亦非任何備試課程。考試細則以監管局及考試中心最新公佈為準。</p></div>';
+
+    if (synced) {
+      $("#syncAutoBtn").onclick = () => {
+        SYNC.auto = !SYNC.auto; saveSync();
+        $("#syncAutoBtn").classList.toggle("on", SYNC.auto);
+        toast(SYNC.auto ? "已開啟自動同步" : "已改為手動同步");
+      };
+      $("#syncNowBtn").onclick = () => syncNow({ quiet: false });
+      $("#syncCopyPairBtn").onclick = () => {
+        const code = encodePairCode(SYNC.token, SYNC.gistId);
+        copyText(code).then((ok) => {
+          if (ok) toast("已複製配對碼，在平板或手機貼上即可同步", 2600);
+          else modal('<h3 style="font-size:16px">請手動複製以下配對碼</h3><textarea readonly style="width:100%;height:96px;padding:10px;margin-top:10px;font-family:var(--mono);font-size:12px">' + esc(code) + '</textarea><div class="btn-row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="closeModal">完成</button></div>');
+        });
+      };
+      $("#syncDisconnectBtn").onclick = () => {
+        modal('<h3 style="font-size:17px">中斷此裝置的雲端同步？</h3><p class="sub small" style="margin-top:6px">只會移除此瀏覽器儲存的同步金鑰，不會刪除你本機的學習紀錄，亦不會刪除 GitHub Gist 雲端備份。</p>' +
+          '<div class="btn-row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" data-act="closeModal">取消</button>' +
+          '<button class="btn danger" data-act="confirmDisc">確定中斷</button></div>');
+        $('[data-act="confirmDisc"]').onclick = () => {
+          clearTimeout(syncTimer);
+          SYNC = Object.assign({}, DEFAULT_SYNC);
+          saveSync(); updateSyncBadges(); closeModal(); viewSettings(); toast("已中斷此裝置同步");
+        };
+      };
+    } else {
+      $("#syncEyeBtn").onclick = () => {
+        const inp = $("#syncTokenIn");
+        inp.type = inp.type === "password" ? "text" : "password";
+      };
+      $("#syncConnectBtn").onclick = () => {
+        const parsed = parseSyncInput($("#syncTokenIn").value);
+        if (!parsed || !parsed.token) { toast("請輸入有效的 GitHub Token 或配對碼"); return; }
+        SYNC.token = parsed.token;
+        SYNC.gistId = parsed.gistId || "";
+        SYNC.auto = true;
+        SYNC.lastErr = "";
+        saveSync();
+        syncNow({ quiet: false }).then((ok) => {
+          if (!ok && /無效|權限/.test(SYNC.lastErr || "")) {
+            SYNC.token = ""; SYNC.gistId = ""; saveSync(); updateSyncBadges(); viewSettings();
+          }
+        });
+      };
+    }
 
     $("#examDate").addEventListener("change", (e) => { S.settings.examDate = e.target.value; save(); toast("已更新考試日期"); });
     $('[data-act="export"]').onclick = () => {
@@ -23361,15 +23743,37 @@ window.FORMS = [
     $("#fileIn").onchange = (e) => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => { try { const o = JSON.parse(r.result); S = Object.assign(S, o); save(); route(); toast("已匯入"); } catch (x) { toast("檔案格式有誤"); } };
+      r.onload = () => {
+        try {
+          const o = JSON.parse(r.result);
+          S = normStore(Object.assign({}, S, o));
+          save(); route(); toast("已匯入");
+          if (SYNC.token) syncNow({ quiet: true, forcePush: true });
+        } catch (x) { toast("檔案格式有誤"); }
+      };
       r.readAsText(f);
     };
+    $('[data-act="resetStats"]').onclick = () => {
+      modal('<h3 style="font-size:17px">僅重置刷題與模擬考成績？</h3><p class="sub small" style="margin-top:6px">會把題庫練習統計、錯題本、標記與模擬試卷成績歸零，<b>保留</b>已讀筆記與學習日數（方便新版題庫重新起計）。</p>' +
+        '<div class="btn-row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" data-act="closeModal">取消</button>' +
+        '<button class="btn primary" data-act="confirmResetStats">確定重置</button></div>');
+      $('[data-act="confirmResetStats"]').onclick = () => {
+        S.stats = {}; S.mocks = []; S.flags = {}; S.flagsOff = {}; S.statsResetAt = Date.now();
+        save(); closeModal(); route(); toast("已重置刷題與模擬成績（已保留筆記進度）");
+        if (SYNC.token) syncNow({ quiet: true, forcePush: true });
+      };
+    };
     $('[data-act="reset"]').onclick = () => {
-      modal('<h3 style="font-size:17px">清除全部學習紀錄？</h3><p class="sub small" style="margin-top:6px">所有練習統計、筆記已讀標記與模擬成績都會刪除，無法復原。</p>' +
+      modal('<h3 style="font-size:17px">清除全部學習紀錄？</h3><p class="sub small" style="margin-top:6px">所有練習統計、筆記已讀標記與模擬成績都會刪除，無法復原（不會清除雲端同步連線設定）。</p>' +
         '<div class="btn-row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" data-act="closeModal">取消</button>' +
         '<button class="btn danger" data-act="confirmReset">確定清除</button></div>');
       $('[data-act="confirmReset"]').onclick = () => {
-        S = JSON.parse(JSON.stringify(DEFAULT_STORE)); save(); closeModal(); route(); toast("已清除");
+        const keepTheme = S.settings.theme || "light";
+        S = JSON.parse(JSON.stringify(DEFAULT_STORE));
+        S.settings.theme = keepTheme;
+        S.resetAt = Date.now();
+        save(); closeModal(); route(); toast("已清除");
+        if (SYNC.token) syncNow({ quiet: true, forcePush: true });
       };
     };
   }
@@ -23410,7 +23814,7 @@ window.FORMS = [
   /* ------------------------------ 主題 ------------------------------ */
   function applyTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
-    S.settings.theme = t; save();
+    S.settings.theme = t; save(true);
     const b = $("#themeBtn"); if (b) b.classList.toggle("on", t === "dark");
     $$('[data-act="theme"]').forEach((x) => x.classList.toggle("on", t === "dark"));
   }
@@ -23443,10 +23847,13 @@ window.FORMS = [
     if (act === "flag") {
       const id = t.dataset.q;
       if (!id) return;
-      if (S.flags[id]) delete S.flags[id]; else S.flags[id] = Date.now();
+      S.flagsOff = S.flagsOff || {};
+      if (S.flags[id]) { delete S.flags[id]; S.flagsOff[id] = Date.now(); }
+      else { S.flags[id] = Date.now(); delete S.flagsOff[id]; }
       save(); t.textContent = S.flags[id] ? "★ 已標記" : "☆ 標記";
       return;
     }
+    if (act === "quickSync") { syncNow({ quiet: false }); return; }
     if (act === "mkFlag") {
       if (!MK) return;
       const q = MK.list[MK.i];
@@ -23559,8 +23966,20 @@ window.FORMS = [
   /* ------------------------------ 啟動 ------------------------------ */
   buildNav();
   applyTheme(S.settings.theme || "light");
+  updateSyncBadges();
   window.addEventListener("hashchange", route);
   route();
+  if (SYNC.token && SYNC.auto) {
+    setTimeout(() => syncNow({ quiet: true }), 700);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && SYNC.token && SYNC.auto && (Date.now() - (SYNC.lastSync || 0) > 60000)) {
+      syncNow({ quiet: true });
+    }
+  });
+  window.addEventListener("online", () => {
+    if (SYNC.token && SYNC.auto) syncNow({ quiet: true });
+  });
 })();
 
 </script>
