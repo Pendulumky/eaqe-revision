@@ -409,6 +409,60 @@ html[data-theme="dark"] .doc{background:#e9e4d8;color:#1a1a1a}
 .switch.on{background:var(--brand)}
 .switch.on:after{left:21px}
 
+/* ---------- vocab flashcards ---------- */
+.fc-stage{max-width:760px;margin:0 auto}
+.fc-card{
+  position:relative;min-height:290px;border-radius:18px;
+  border:1.5px solid var(--line-2);background:var(--card);box-shadow:var(--shadow);
+  padding:22px 26px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;
+  touch-action:manipulation;user-select:none;
+  transition:transform .12s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.fc-card:hover{border-color:var(--brand);box-shadow:var(--shadow-lg)}
+.fc-card:active{transform:scale(.995)}
+.fc-card.flipped{
+  border-color:color-mix(in srgb,var(--brand) 58%,var(--line));
+  background:linear-gradient(180deg,var(--card) 0%,color-mix(in srgb,var(--brand-soft) 36%,var(--card)) 100%);
+}
+.fc-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fc-main{
+  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;padding:24px 6px 18px;
+}
+.fc-en{font-size:clamp(22px,3.2vw,31px);font-weight:800;line-height:1.3;letter-spacing:.005em;color:var(--ink);word-break:break-word}
+.fc-zh{font-size:clamp(21px,3vw,28px);font-weight:800;line-height:1.4;color:var(--brand-ink);word-break:break-word}
+.fc-prompt{font-size:13px;color:var(--muted);margin-top:10px}
+.fc-pair{font-size:15px;font-weight:700;color:var(--sub);margin-bottom:6px;word-break:break-word}
+.fc-detail{width:100%;text-align:left;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.fc-hint{font-size:14px;line-height:1.75;color:var(--ink-2)}
+.fc-ex{
+  margin-top:10px;padding:9px 12px;border-radius:9px;background:var(--paper);
+  border:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--sub);word-break:break-word;
+}
+.fc-foot{font-size:12px;color:var(--muted);text-align:center;padding-top:10px;border-top:1px dashed var(--line)}
+.fc-speak{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:20px;
+  border:1px solid var(--line-2);background:var(--paper);color:var(--brand-ink);
+  font-size:12.5px;font-weight:700;touch-action:manipulation;transition:background .14s,border-color .14s;
+}
+.fc-speak:hover{border-color:var(--brand);background:var(--brand-soft)}
+.fc-rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.fc-rate .btn{min-height:52px;padding:10px 12px;flex-direction:column;gap:2px;touch-action:manipulation;white-space:normal;text-align:center}
+.fc-rate .btn small{font-size:11px;font-weight:500;opacity:.82}
+.fc-btn-bad{border-color:color-mix(in srgb,var(--red) 40%,var(--line));background:var(--red-soft);color:var(--red)}
+.fc-btn-bad:hover{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.fc-btn-mid{border-color:color-mix(in srgb,var(--gold) 45%,var(--line));background:var(--gold-soft);color:var(--gold)}
+.fc-btn-mid:hover{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+.fc-btn-ok{border-color:color-mix(in srgb,var(--green) 42%,var(--line));background:var(--green-soft);color:var(--green)}
+.fc-btn-ok:hover{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.fc-row{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.fc-row:last-child{border-bottom:0}
+.fc-row .fc-row-main{flex:1;min-width:0}
+.fc-row .fc-row-en{font-size:15.5px;font-weight:700;color:var(--ink);word-break:break-word}
+.fc-row .fc-row-zh{font-size:14.5px;font-weight:700;color:var(--brand-ink);margin-top:2px}
+.fc-row .fc-row-acts{display:flex;gap:6px;flex-wrap:wrap;flex:0 0 auto;align-items:center}
+.fc-kbd-tip{display:inline}
+
 /* ---------- responsive ---------- */
 @media (max-width:1023px){
   .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%);transition:.25s;box-shadow:var(--shadow-lg);
@@ -453,6 +507,12 @@ html[data-theme="dark"] .doc{background:#e9e4d8;color:#1a1a1a}
   .doc .hl{padding:0 1px;border-bottom-width:1px}
   .toast{max-width:88vw;text-align:left;line-height:1.55;white-space:normal;font-weight:500}
   .progressline .btn{flex:0 0 auto}
+  .fc-card{padding:18px 16px;min-height:250px}
+  .fc-main{padding:18px 2px 14px}
+  .fc-rate{gap:7px}
+  .fc-rate .btn{font-size:12.5px;padding:9px 6px}
+  .fc-row{flex-direction:column;gap:8px}
+  .fc-kbd-tip{display:none}
 }
 @media print{
   .sidebar,.topbar,.mobilebar,.exambar,.btn{display:none!important}
@@ -502,7 +562,7 @@ html[data-theme="dark"] .doc{background:#e9e4d8;color:#1a1a1a}
       <span class="spacer"></span>
       <div class="search" id="globalSearchWrap" style="max-width:260px">
         <span class="ic">⌕</span>
-        <input id="globalSearch" type="search" placeholder="搜尋題目、筆記、法例…" autocomplete="off">
+        <input id="globalSearch" type="search" placeholder="搜尋題目、筆記、法例、詞彙…" autocomplete="off">
       </div>
     </header>
     <main class="wrap" id="view"></main>
@@ -21349,6 +21409,506 @@ window.TERMS = [
 
 </script>
 <script>
+/* assets/js/data/vocab.js */
+/* 地產代理英文詞彙庫（閃卡專區）— 收錄課本核心詞彙（book:true，50 詞）＋ 查冊／轉易／按揭／租務／代理實務高頻詞，共 160 詞 */
+window.VOCAB = [
+  /* ==================== 1. 查冊與契據（44 詞） ==================== */
+  { id: "v001", en: "Agreement", zh: "協議；合約", cat: "查冊與契據", book: true,
+    hint: "泛指雙方訂立具約束力的協議；查冊中常見於買賣協議、貸款協議、增補協議等。",
+    ex: "AGREEMENT FOR SALE AND PURCHASE" },
+  { id: "v002", en: "Provisional Sale & Purchase Agreement", zh: "臨時買賣協議（臨約）", cat: "查冊與契據", book: true,
+    hint: "簡稱 PASP；二手住宅一般一經簽立即具約束力，買方通常同時付細訂（臨時訂金）。",
+    ex: "PROVISIONAL AGREEMENT FOR SALE AND PURCHASE" },
+  { id: "v003", en: "Sale & Purchase Agreement", zh: "買賣協議（正約）", cat: "查冊與契據", book: true,
+    hint: "簡稱 ASP；由律師草擬之正式買賣合約，簽署後一般於 1 個月內送交土地註冊處註冊以保優先權。",
+    ex: "AGREEMENT FOR SALE AND PURCHASE (CONSIDERATION: $6,800,000)" },
+  { id: "v004", en: "Sub-Sale Agreement", zh: "轉售合約（摸貨合約）", cat: "查冊與契據", book: true,
+    hint: "原買方在尚未完成交易簽署轉讓契前，將物業權益轉售予新買家（確認人交易），須留意主協議轉售限制與餘款覆蓋。",
+    ex: "SUB-SALE AGREEMENT (WITH CONFIRMOR)" },
+  { id: "v005", en: "Supplementary Agreement", zh: "增補協議", cat: "查冊與契據", book: true,
+    hint: "用以補充、修改或釐清原買賣協議或租約條款的附屬協議（如更改成交日期或附加傢俬清單）。",
+    ex: "SUPPLEMENTARY AGREEMENT TO ASP M/N 24011500881234" },
+  { id: "v006", en: "Rescission of Agreement", zh: "解除協議（撤銷協議）", cat: "查冊與契據", book: true,
+    hint: "雙方同意取消先前已簽立並註冊的買賣協議（俗稱「撻訂／取消交易」），在查冊轇轕部可見紀錄。",
+    ex: "MEMORANDUM OF RESCISSION OF AGREEMENT" },
+  { id: "v007", en: "Assignment", zh: "轉讓契（樓契）", cat: "查冊與契據", book: true,
+    hint: "成交當日簽署的契據，正式把物業的法定業權由賣方轉讓給買方；查冊「業主資料」的註冊摘要即對應此文件。",
+    ex: "ASSIGNMENT WITH PLAN PURSUANT TO ASP" },
+  { id: "v008", en: "Deed", zh: "契據；契約", cat: "查冊與契據", book: true,
+    hint: "具法定正式格式的書面文件（個人簽署、蓋章及交付；有限公司可依第 622 章第 127 條簽立）；法定土地產業權及超逾 3 年租契須以契據設定。",
+    ex: "DEED OF MUTUAL COVENANT / DEED OF ASSIGNMENT" },
+  { id: "v009", en: "Deed of Exchange", zh: "交換契", cat: "查冊與契據", book: true,
+    hint: "業權人之間互相交換物業或土地業權所簽立的契據。",
+    ex: "DEED OF EXCHANGE REGISTERED AT LAND REGISTRY" },
+  { id: "v010", en: "Deed of Gift", zh: "送贈契", cat: "查冊與契據", book: true,
+    hint: "無償（零代價）或低於市值轉讓物業的契據；須留意《破產條例》5 年內可能被推翻風險，銀行審批按揭亦會較審慎。",
+    ex: "DEED OF GIFT (CONSIDERATION: NIL)" },
+  { id: "v011", en: "Deed of Mutual Covenant (DMC)", zh: "大廈公契", cat: "查冊與契據", book: true,
+    hint: "規管多層大廈業主權利義務、公用部分、管理費分攤及**不可分割業權份數**的契約；查冊中可查得其註冊摘要編號。",
+    ex: "DEED OF MUTUAL COVENANT AND MANAGEMENT AGREEMENT" },
+  { id: "v012", en: "Deed of Release", zh: "解除責任或扣押契約", cat: "查冊與契據", book: true,
+    hint: "以契據形式解除某項擔保、按揭、押記或合約責任的正式文件。",
+    ex: "DEED OF RELEASE OF MORTGAGE / COVENANT" },
+  { id: "v013", en: "Deed of Surrender", zh: "放棄租住權契據（租約）／土地歸還契約（土地）", cat: "查冊與契據", book: true,
+    hint: "租務上指業主與租客協議提早退租並交還租賃權；土地行政上指業權人把土地歸還政府（如原址換地）。",
+    ex: "DEED OF SURRENDER OF TENANCY / LAND" },
+  { id: "v014", en: "Deed Poll", zh: "分割契據（單邊契據）", cat: "查冊與契據", book: true,
+    hint: "只有單方簽立的契據，常見於發展商或業主將地段／單位分割份數（或個人改名）並註冊於土地登記冊。",
+    ex: "DEED POLL (SUB-DIVISION OF LOT)" },
+  { id: "v015", en: "Nomination Letter", zh: "提名書", cat: "查冊與契據", book: true,
+    hint: "查冊常見 `NOMINATION`：買方簽約後提名他人（如配偶／直系親屬）作為承讓人，代價欄通常為 `—`；亦用於居屋第二市場房委會「提名信」。",
+    ex: "NOMINATION BY CHAN TONY IN FAVOUR OF THE NOMINEE" },
+  { id: "v016", en: "Power of Attorney", zh: "授權書", cat: "查冊與契據", book: true,
+    hint: "以契據授權受權人代為簽署物業買賣文件或處理業權；代理須核實授權範圍、是否撤銷，以及是否屬持久授權書。",
+    ex: "POWER OF ATTORNEY REGISTERED AT LAND REGISTRY" },
+  { id: "v017", en: "Statutory Declaration", zh: "法定聲明", cat: "查冊與契據", book: true,
+    hint: "在監誓員、律師或太平紳士面前依法作出的書面聲明，常用於補證遺失樓契、確認婚姻／居住狀況或核實事實。",
+    ex: "STATUTORY DECLARATION RE: LOST TITLE DEEDS" },
+  { id: "v018", en: "Undertaking", zh: "承諾書", cat: "查冊與契據", book: true,
+    hint: "一方作出的正式書面承諾（如發展商向政府／銀行作出的承諾，或律師樓成交時的書面承諾），可在查冊轇轕部出現。",
+    ex: "UNDERTAKING IN FAVOUR OF SECRETARY FOR NEW TERRITORIES" },
+  { id: "v019", en: "Land Register", zh: "土地登記冊", cat: "查冊與契據", book: false,
+    hint: "向土地註冊處查冊所得的官方物業紀錄，分為物業資料、業主資料、物業涉及的轇轕及等待註冊的契約四部分。",
+    ex: "THE LAND REGISTRY — LAND REGISTER" },
+  { id: "v020", en: "Historical and Current Search", zh: "歷史及現時查冊", cat: "查冊與契據", book: false,
+    hint: "完整查冊種類，顯示由批地至今歷任業主及所有已解除與未解除的產權負擔；有別於只列現行紀錄的 Current Search。",
+    ex: "SEARCH TYPE: HISTORICAL AND CURRENT" },
+  { id: "v021", en: "Memorial No.", zh: "註冊摘要編號", cat: "查冊與契據", book: false,
+    hint: "每份送交土地註冊處註冊的文書均獲編配唯一編號（舊式如 `UB`／`TW`，新式為 14 位數字），是考試核對文件的核心索引。",
+    ex: "MEMORIAL NO. 24061801230045 (SEE M/N ...)" },
+  { id: "v022", en: "Property Reference Number (PRN)", zh: "物業參考編號", cat: "查冊與契據", book: false,
+    hint: "綜合註冊資訊系統（IRIS）給予每個獨立物業登記冊的 8 位獨有編號，方便精準查冊。",
+    ex: "PROPERTY REFERENCE NUMBER (PRN): B8372934" },
+  { id: "v023", en: "Property Particulars", zh: "物業資料", cat: "查冊與契據", book: false,
+    hint: "土地登記冊第一部分，列明地段編號、批約種類、年期、開始日期、每年地稅、所佔地段份數及地址。",
+    ex: "PROPERTY PARTICULARS — LOT NO. / LEASE TERM" },
+  { id: "v024", en: "Owner Particulars", zh: "業主資料", cat: "查冊與契據", book: false,
+    hint: "土地登記冊第二部分，列明業主姓名、持有身分（聯權／分權）、轉讓契摘要編號、文書日期、註冊日期及代價。",
+    ex: "OWNER PARTICULARS — CAPACITY (IF NOT SOLE OWNER)" },
+  { id: "v025", en: "Incumbrances", zh: "物業涉及的轇轕（產權負擔）", cat: "查冊與契據", book: false,
+    hint: "土地登記冊第三部分，記錄公契、按揭、解除收據、建築命令、押記令、提名書及死亡證等所有註冊文書。",
+    ex: "INCUMBRANCES — NATURE / IN FAVOUR OF / CONSIDERATION" },
+  { id: "v026", en: "Deeds Pending Registration", zh: "等待註冊的契約", cat: "查冊與契據", book: false,
+    hint: "土地登記冊最末部分，顯示已遞交但尚未完成註冊的文書；若見新近買賣協議，須高度警覺「一樓二賣」風險。",
+    ex: "DEEDS PENDING REGISTRATION: NIL" },
+  { id: "v027", en: "Consideration", zh: "代價（成交價／金額）", cat: "查冊與契據", book: false,
+    hint: "合約必要元素之一；在土地登記冊上顯示成交金額，若按揭屬一切款項則列 `ALL MONIES`，無代價或提名書常列 `—`。",
+    ex: "CONSIDERATION: $6,800,000 / ALL MONIES" },
+  { id: "v028", en: "Undivided Shares", zh: "不可分割業權份數", cat: "查冊與契據", book: false,
+    hint: "分層大廈各單位按比例共同持有整幅地段的份數，決定管理費分攤及業主大會投票權，須於大廈公契（DMC）查核。",
+    ex: "SHARE OF THE LOT: 59/568321" },
+  { id: "v029", en: "Joint Tenants", zh: "聯權共有（長命契）", cat: "查冊與契據", book: false,
+    hint: "各共有人整體共同持有業權而不分獨立份數，具生存者取得權；出售須全體簽署，可藉通知分割（sever）為分權共有。",
+    ex: "CAPACITY: JOINT TENANTS" },
+  { id: "v030", en: "Tenants in Common", zh: "分權共有", cat: "查冊與契據", book: false,
+    hint: "各共有人持有各自獨立業權份數（如各佔一半），無生存者取得權；一方去世時其份數歸入遺產按遺囑或無遺囑法例承繼。",
+    ex: "CAPACITY: TENANTS IN COMMON IN EQUAL SHARES" },
+  { id: "v031", en: "Right of Survivorship", zh: "生存者取得權", cat: "查冊與契據", book: false,
+    hint: "聯權共有獨有特徵：其中一名聯權共有人身故後，其業權自動歸尚存共有人，毋須辦理遺囑認證（但出售前須註冊死亡證）。",
+    ex: "RIGHT OF SURVIVORSHIP UNDER JOINT TENANCY" },
+  { id: "v032", en: "Notice of Severance", zh: "分割通知書", cat: "查冊與契據", book: false,
+    hint: "根據《物業轉易及財產條例》第 8 條，聯權共有人向其他共有人送達書面通知，可將聯權共有轉為分權共有（俗稱「斬長命契」）。",
+    ex: "NOTICE OF SEVERANCE OF JOINT TENANCY" },
+  { id: "v033", en: "Confirmor", zh: "確認人（摸貨賣家）", cat: "查冊與契據", book: false,
+    hint: "未完成上契便把物業轉售的中間買家；查冊業主備註若見 `PURSUANT TO ASP ... AND ...`，代表涉及確認人摸貨轉讓。",
+    ex: "ASSIGNMENT WITH CONFIRMOR PURSUANT TO ASP" },
+  { id: "v034", en: "Good Title", zh: "良好業權", cat: "查冊與契據", book: false,
+    hint: "無重大業權瑕疵、可順利出售及獲銀行接納按揭的業權；依第 219 章第 13 條一般須證明不少於 15 年的業權鏈。",
+    ex: "VENDOR SHALL PROVE AND GIVE GOOD TITLE" },
+  { id: "v035", en: "Title Deeds", zh: "業權契據（樓契）", cat: "查冊與契據", book: false,
+    hint: "證明物業所有權的一整套歷史及現時契據文件；有按揭時正本通常由承按銀行保管。",
+    ex: "ORIGINAL TITLE DEEDS HELD BY MORTGAGEE BANK" },
+  { id: "v036", en: "Easement", zh: "地役權", cat: "查冊與契據", book: false,
+    hint: "一幅土地的業主合法使用鄰近土地的權利（例如通行權 Right of Way、鋪設喉管權），屬物業的產權負擔或附帶權益。",
+    ex: "DEED OF GRANT OF EASEMENT / RIGHT OF WAY" },
+  { id: "v037", en: "Lis Pendens", zh: "待決案件", cat: "查冊與契據", book: false,
+    hint: "涉及該物業業權或權益的法院未決訴訟登記；按《土地註冊條例》第 5A 及 17 條，自註冊翌日起具優先權，有效期 5 年可再註冊。",
+    ex: "LIS PENDENS REGISTERED AGAINST THE PROPERTY" },
+  { id: "v038", en: "Vacant Possession", zh: "交吉（空置管有）", cat: "查冊與契據", book: false,
+    hint: "成交時賣方清空單位內人員及雜物，以空置狀態交樓；與「連租約出售」相對。",
+    ex: "SOLD WITH VACANT POSSESSION UPON COMPLETION" },
+  { id: "v039", en: "Subject to Existing Tenancy", zh: "連現有租約出售", cat: "查冊與契據", book: false,
+    hint: "買方連同單位現有租客及租約一併買入，成交後成為新業主並承接該租約權利與按金安排。",
+    ex: "SOLD SUBJECT TO EXISTING TENANCY" },
+  { id: "v040", en: "As-is Basis", zh: "按「現狀」出售", cat: "查冊與契據", book: false,
+    hint: "買方按視察時的實況接納物業裝修及屋宇狀況，但「現狀」條款不能自動免除賣方給予良好業權或違建命令的法律責任。",
+    ex: "SOLD ON AN 'AS-IS' BASIS" },
+  { id: "v041", en: "Time is of the Essence", zh: "時間為關鍵要素", cat: "查冊與契據", book: false,
+    hint: "買賣合約常見條款：雙方必須嚴格遵守付款及成交限期，哪怕遲延數分鐘亦可能構成嚴重違約而被沒收訂金或取消交易。",
+    ex: "TIME SHALL IN EVERY RESPECT BE OF THE ESSENCE" },
+  { id: "v042", en: "Stakeholder", zh: "託管人（保管訂金）", cat: "查冊與契據", book: false,
+    hint: "買賣交易中由賣方律師行以託管人身分暫時保管買方訂金，直至確定樓價餘款足以贖樓（解除按揭）才發放予賣方。",
+    ex: "DEPOSIT HELD BY VENDOR'S SOLICITORS AS STAKEHOLDER" },
+  { id: "v043", en: "Date of Instrument / Date of Registration", zh: "文書日期／註冊日期", cat: "查冊與契據", book: false,
+    hint: "查冊極常考魔鬼細節！前者為簽約日，後者為土地註冊處登記日；按第 128 章第 5 條，1 個月內註冊可追溯至文書日期優先權。",
+    ex: "DATE OF INSTRUMENT: 04/04/2007 | DATE OF REGISTRATION: 02/05/2007" },
+  { id: "v044", en: "In Favour Of", zh: "受惠各方（承讓人／承按人）", cat: "查冊與契據", book: false,
+    hint: "土地登記冊轇轕部欄位，標示買賣協議的買方、按揭的承按銀行或承諾書的受惠政府部門。",
+    ex: "IN FAVOUR OF: HONG KONG UNIVERSAL BANK LIMITED" },
+
+  /* ==================== 2. 按揭與產權負擔（21 詞） ==================== */
+  { id: "v045", en: "Mortgage / Legal Charge", zh: "按揭／法定押記", cat: "按揭與產權負擔", book: true,
+    hint: "以物業作為貸款的擔保；現時香港一般以法定押記（Legal Charge）形式簽立，未解除前屬產權負擔。",
+    ex: "LEGAL CHARGE / MORTGAGE IN FAVOUR OF BANK (ALL MONIES)" },
+  { id: "v046", en: "Legal Charge", zh: "法定押記", cat: "按揭與產權負擔", book: true,
+    hint: "根據《物業轉易及財產條例》第 44 條以契據設定的法定按揭，業主仍保留法定業權，但銀行享有法定售賣權等保障；無產權負擔成交前必須解除。",
+    ex: "LEGAL CHARGE REGISTERED AS INCUMBRANCE" },
+  { id: "v047", en: "Building Mortgage / Building Legal Charge", zh: "建築按揭；建築抵押", cat: "按揭與產權負擔", book: true,
+    hint: "發展商興建樓宇期間向銀行借取建築融資所設的按揭；單位出售交付前須取得銀行的部分解除（Partial Release）或再轉讓。",
+    ex: "BUILDING MORTGAGE (RE: TWTL 236) TO SECURE ADVANCES" },
+  { id: "v048", en: "Equitable Mortgage", zh: "樓花按揭（衡平法按揭）", cat: "按揭與產權負擔", book: true,
+    hint: "購買未落成樓花（或未獲發滿意紙、尚未取得法定業權）時，以衡平法權益向銀行抵押借款。",
+    ex: "EQUITABLE MORTGAGE OVER PRE-SALE UNIT" },
+  { id: "v049", en: "Discharge of Mortgage / Release", zh: "解除按揭（贖契／解押）", cat: "按揭與產權負擔", book: true,
+    hint: "業主清還全部按揭貸款後，銀行簽立文件解除物業上的押記，並送交土地註冊處註冊以清除該產權負擔。",
+    ex: "DISCHARGE OF MORTGAGE / DEED OF RELEASE" },
+  { id: "v050", en: "Debenture", zh: "債券；債權證", cat: "按揭與產權負擔", book: true,
+    hint: "有限公司向銀行借貸時就公司全部或部分資產（常含固定及浮動押記）簽立的擔保文件；物業無產權負擔成交前必須解除。",
+    ex: "DEBENTURE IN FAVOUR OF BANK (ALL MONIES)" },
+  { id: "v051", en: "Loan Agreement", zh: "貸款協議", cat: "按揭與產權負擔", book: true,
+    hint: "借款人與銀行或財務公司訂立列明貸款額、利率、還款期及違約條款的書面借貸合約；若以物業作押常會在查冊登記。",
+    ex: "LOAN AGREEMENT / MORTGAGE FACILITY LETTER" },
+  { id: "v052", en: "Memorandum of Charge", zh: "押記備忘錄", cat: "按揭與產權負擔", book: true,
+    hint: "常見於業主欠交大廈管理費或維修費時，由業主立案法團／管理人依大廈公契及第 344 章第 19 條在土地註冊處登記「釘契」。",
+    ex: "MEMORANDUM OF CHARGE (RE: MANAGEMENT FEES)" },
+  { id: "v053", en: "Sealed Copy Charging Order", zh: "蓋印押記令（釘契）", cat: "按揭與產權負擔", book: true,
+    hint: "債權人勝訴後獲法院蓋印頒布的押記令（分暫准 Nisi 及絕對 Absolute）；按第 128 章第 5A 條註冊翌日起具優先權，有效期 5 年。",
+    ex: "SEALED COPY CHARGING ORDER ABSOLUTE" },
+  { id: "v054", en: "All Monies", zh: "一切款項（不定額按揭）", cat: "按揭與產權負擔", book: false,
+    hint: "查冊代價欄常見字眼！代表該按揭擔保業主欠該銀行的「一切款項」（不只限某一筆固定金額），轉按或成交前須查清總欠款。",
+    ex: "LEGAL CHARGE / MORTGAGE — CONSIDERATION: ALL MONIES" },
+  { id: "v055", en: "Receipt on Discharge of a Charge", zh: "解除押記收據", cat: "按揭與產權負擔", book: false,
+    hint: "土地登記冊最常見的贖樓紀錄，證明該筆法定押記／按揭已清還解除；考試常考核對其文書日期與註冊日期。",
+    ex: "RECEIPT ON DISCHARGE OF A CHARGE (M/N 07050201173847)" },
+  { id: "v056", en: "Further Charge", zh: "進一步押記（加按）", cat: "按揭與產權負擔", book: false,
+    hint: "業主或發展商向同一承按人追加額外貸款，並以同一物業作進一步抵押。",
+    ex: "FURTHER CHARGE TO SECURE FURTHER ADVANCES" },
+  { id: "v057", en: "Reassignment", zh: "再轉讓（舊式贖契）", cat: "按揭與產權負擔", book: false,
+    hint: "在 1984 年《物業轉易及財產條例》改行法定押記前，清還舊式按揭（包括建築按揭）時承按人把業權再轉讓回業主的文件。",
+    ex: "REASSIGNMENT OF BUILDING MORTGAGE" },
+  { id: "v058", en: "Partial Release", zh: "部分解除（部分解押）", cat: "按揭與產權負擔", book: false,
+    hint: "發展商售出單一單位時，銀行只就該已售單位解除整幅地盤的建築按揭，使買家取得無產權負擔業權。",
+    ex: "PARTIAL RELEASE OF BUILDING MORTGAGE" },
+  { id: "v059", en: "Floating Charge", zh: "浮動押記", cat: "按揭與產權負擔", book: false,
+    hint: "公司以流動及整體資產設定的押記，結晶前可照常營商；依《土地註冊條例》第 2A 條，結晶後針對特定物業須註冊方具優先權。",
+    ex: "FLOATING CHARGE UNDER DEBENTURE" },
+  { id: "v060", en: "Memorandum of Satisfaction", zh: "清償備忘錄（解除紀錄）", cat: "按揭與產權負擔", book: false,
+    hint: "證明債權證（Debenture）或管理費押記備忘錄所涉欠款已全數清償解除的登記文件。",
+    ex: "MEMORANDUM OF SATISFACTION OF CHARGE" },
+  { id: "v061", en: "Second Mortgage", zh: "二按（第二按揭）", cat: "按揭與產權負擔", book: false,
+    hint: "在一按之外再向財務公司或發展商抵押同一物業借款；通常須獲一按銀行同意，否則可能違反一按契諾。",
+    ex: "SECOND LEGAL CHARGE / MORTGAGE" },
+  { id: "v062", en: "Power of Sale", zh: "售賣權力（銀行收樓拍賣）", cat: "按揭與產權負擔", book: false,
+    hint: "借款人斷供違約時，承按人依法定押記條款出售物業抵債的權力（俗稱「銀主盤」）；行使後一般可解除其後順位押記。",
+    ex: "MORTGAGEE EXERCISING POWER OF SALE" },
+  { id: "v063", en: "Foreclosure", zh: "取消贖回權（沒收抵押物）", cat: "按揭與產權負擔", book: false,
+    hint: "承按人向法院申請頒令終止借款人贖回物業權利，將物業業權完全歸承按人所有（實務上銀行較常用 Power of Sale）。",
+    ex: "ORDER FOR FORECLOSURE ABSOLUTE" },
+  { id: "v064", en: "Loan-to-Value Ratio (LTV)", zh: "按揭成數（貸款與價值比率）", cat: "按揭與產權負擔", book: false,
+    hint: "按揭貸款額佔物業估價或成交價（以較低者為準）的百分比；金管局自 2024 年 10 月起劃一住宅及非住宅一般上限為 70%。",
+    ex: "MAXIMUM LTV RATIO: 70%" },
+  { id: "v065", en: "Debt Servicing Ratio (DSR)", zh: "供款與入息比率", cat: "按揭與產權負擔", book: false,
+    hint: "借款人每月總債務供款佔每月入息的百分比；金管局自 2024 年 10 月起劃一上限為 50%。",
+    ex: "MAXIMUM DSR LIMIT: 50%" },
+
+  /* ==================== 3. 批地、屋宇與規劃（28 詞） ==================== */
+  { id: "v066", en: "Block Government Lease", zh: "集體政府租約", cat: "批地、屋宇與規劃", book: true,
+    hint: "1905 年左右政府就新界舊批農地及屋地以丈量約份（D.D.）為單位統一批出的政府租約（原稱集體官契），1997 年自動續期至 2047 年。",
+    ex: "HELD UNDER BLOCK GOVERNMENT LEASE (D.D. 124)" },
+  { id: "v067", en: "Conditions of Grant / New Grant", zh: "批地條件；新批約", cat: "批地、屋宇與規劃", book: true,
+    hint: "政府以賣地（Sale）、換地（Exchange）或私人協約（Grant）批出土地的合約條件，載明地段用途、年期、高度及建築限制。",
+    ex: "HELD UNDER CONDITIONS OF EXCHANGE NO. TW0503 / NEW GRANT" },
+  { id: "v068", en: "Building Licence", zh: "建築牌照；建屋牌照", cat: "批地、屋宇與規劃", book: true,
+    hint: "新界原居民申請在私人農地興建小型屋宇（丁屋）時由地政總署批出的免費建屋牌照（Free Building Licence），受轉售限制及補地價規管。",
+    ex: "FREE BUILDING LICENCE (NEW TERRITORIES SMALL HOUSE)" },
+  { id: "v069", en: "Car Park Layout Plan", zh: "停車場發展藍圖", cat: "批地、屋宇與規劃", book: true,
+    hint: "經地政總署或有關當局批核的停車場平面圖則，列明車位編號、劃界及訪客／住戶車位分布，常於查冊轇轕部出現。",
+    ex: "INSTRUMENT WITH LAY-OUT PLAN OF PARKING SPACES" },
+  { id: "v070", en: "Master Layout Plan (MLP)", zh: "總綱發展藍圖", cat: "批地、屋宇與規劃", book: true,
+    hint: "「綜合發展區（CDA）」等大型發展項目須向城市規劃委員會提交並獲批核的整體建築布局及配套藍圖。",
+    ex: "APPROVED MASTER LAYOUT PLAN UNDER CDA ZONE" },
+  { id: "v071", en: "Certificate of Compliance", zh: "完工證；滿意紙（批地完成規定事項證明書）", cat: "批地、屋宇與規劃", book: true,
+    hint: "地政總署發出，證明發展商已履行批地條件的所有積極條款，依第 219 章第 14 條將衡平法權益轉為法定產業權（俗稱「滿意紙」）；成交前無須解除。",
+    ex: "CERTIFICATE OF COMPLIANCE ISSUED BY LANDS DEPARTMENT" },
+  { id: "v072", en: "Consent Letter", zh: "同意書（如預售樓花同意書）", cat: "批地、屋宇與規劃", book: true,
+    hint: "地政總署根據預售樓花同意方案發出的預售同意書，或承按銀行同意出租／轉讓的書面同意。",
+    ex: "CONSENT LETTER FOR PRE-SALE OF UNCOMPLETED UNITS" },
+  { id: "v073", en: "Modification Letter", zh: "修訂書（契約修訂書）", cat: "批地、屋宇與規劃", book: true,
+    hint: "地政總署批准永久修改原有政府租契或批地條件（例如放寬用途或提高地積比率，通常須補地價）所簽發的文件。",
+    ex: "MODIFICATION LETTER TO CONDITIONS OF SALE" },
+  { id: "v074", en: "'No Objection' Letter", zh: "「不反對修訂」書／不反對書", cat: "批地、屋宇與規劃", book: true,
+    hint: "政府部門（如地政總署或房屋署）就某項不構成違反核心批地條件的安排或改動發出書面「不反對」確認。",
+    ex: "NO OBJECTION LETTER ISSUED BY LANDS DEPARTMENT" },
+  { id: "v075", en: "Notice of Resumption", zh: "收地通告", cat: "批地、屋宇與規劃", book: true,
+    hint: "政府根據《收回土地條例》（第 124 章）為公共用途收回私人土地而刊憲並於土地登記冊註冊的法定通告。",
+    ex: "GOVERNMENT NOTICE OF RESUMPTION UNDER CAP. 124" },
+  { id: "v076", en: "Occupation Permit (OP)", zh: "入伙紙（佔用許可證）", cat: "批地、屋宇與規劃", book: true,
+    hint: "建築事務監督（屋宇署）依《建築物條例》第 21 條發出，證明建築物可合法佔用；可提供**落成年份、許可用途及每層戶數**，但**不提供實用面積**！",
+    ex: "OCCUPATION PERMIT ISSUED BY BUILDING AUTHORITY" },
+  { id: "v077", en: "Toleration Letter", zh: "暫准書", cat: "批地、屋宇與規劃", book: true,
+    hint: "地政總署就某項輕微違反批地條件（如現存構築物）在特定條件下暫時容忍、不即時採取執管行動的書面函件（不等同永久豁免）。",
+    ex: "TOLERATION LETTER ISSUED BY DISTRICT LANDS OFFICE" },
+  { id: "v078", en: "Letters", zh: "函件；證明書", cat: "批地、屋宇與規劃", book: true,
+    hint: "查冊及法律文件常見名詞，如 `Letter of Compliance`（滿意信）、`Waiver Letter`（豁免書）、`Letters of Administration`（遺產管理書）。",
+    ex: "LETTER OF COMPLIANCE / WAIVER LETTER" },
+  { id: "v079", en: "Letter of Compliance", zh: "完成規定事項證明書（屋宇署滿意信）", cat: "批地、屋宇與規劃", book: false,
+    hint: "極常考！屋宇署確認業主已遵從清拆令／修葺令（s.24(1) / s.27A）後發出並註冊，用以解除該命令的「釘契」；本身不是產權負擔，成交前無須解除。",
+    ex: "LETTER OF COMPLIANCE (BY THE BUILDING AUTHORITY)" },
+  { id: "v080", en: "Waiver Letter", zh: "豁免書（短期豁免書）", cat: "批地、屋宇與規劃", book: false,
+    hint: "地政總署批准暫時放寬政府租契用途限制（如工廈作商業用途）的書面許可，通常須繳交豁免書費用，並不同於永久契約修訂。",
+    ex: "WAIVER LETTER WITH PLAN (RE: TWTL 236)" },
+  { id: "v081", en: "Building Order (s.24(1) / s.27A)", zh: "建築命令（清拆令／危險斜坡修葺令）", cat: "批地、屋宇與規劃", book: false,
+    hint: "建築事務監督依《建築物條例》發出：第 24(1) 條為清拆僭建物命令，第 27A 條為危險斜坡修葺令；未見 Letter of Compliance 即尚未解除！",
+    ex: "ORDER NO. G4/H 0365/95/HK UNDER SEC. 27A OF THE BUILDINGS ORDINANCE" },
+  { id: "v082", en: "Unauthorised Building Works (UBW)", zh: "違例建築工程（僭建物）", cat: "批地、屋宇與規劃", book: false,
+    hint: "未經屋宇署事先批准或非屬豁免／已申報小型工程的搭建物或改動；緊記「土地查冊無建築命令，不等於物業沒有違例建築工程」！",
+    ex: "UNAUTHORISED BUILDING WORKS (UBW) ON ROOFTOP / BALCONY" },
+  { id: "v083", en: "Saleable Area", zh: "實用面積", cat: "批地、屋宇與規劃", book: false,
+    hint: "由圍封牆外部（分隔牆中間）量度，包露台、工作平台、陽台及室內間隔／柱，不包窗台、天台、平台及車位；二手訂明來源為差估署物業資訊網或首次轉讓契協議。",
+    ex: "SALEABLE AREA (UNDER CAP. 621 / PRACTICE CIRCULAR 12-02)" },
+  { id: "v084", en: "Gross Floor Area (GFA)", zh: "總樓面面積", cat: "批地、屋宇與規劃", book: false,
+    hint: "建築物各層外牆以內的總面積，用以計算地積比率（Plot Ratio）；不可作為表格 1 實用面積的替代數據。",
+    ex: "MAX GFA = SITE AREA × PLOT RATIO" },
+  { id: "v085", en: "Plot Ratio", zh: "地積比率", cat: "批地、屋宇與規劃", book: false,
+    hint: "建築物總樓面面積除以地盤面積的倍數，用以管制發展密度；與上蓋面積（Site Coverage）及高度限制共同決定可建樓面。",
+    ex: "PERMITTED DOMESTIC PLOT RATIO: 7.5" },
+  { id: "v086", en: "Site Coverage", zh: "上蓋面積（覆蓋率）", cat: "批地、屋宇與規劃", book: false,
+    hint: "建築物覆蓋地面面積佔整個地盤面積的百分比；每層最大面積 ＝ 地盤面積 × 上蓋面積百分比。",
+    ex: "MAXIMUM SITE COVERAGE: 40%" },
+  { id: "v087", en: "Outline Zoning Plan (OZP)", zh: "分區計劃大綱圖", cat: "批地、屋宇與規劃", book: false,
+    hint: "城規會依《城市規劃條例》擬備的法定圖則，劃定各區土地用途地帶（第一欄經常准許、第二欄須依第 16 條申請規劃許可）。",
+    ex: "APPROVED OUTLINE ZONING PLAN (COLUMN 1 & COLUMN 2 USES)" },
+  { id: "v088", en: "Government Rent", zh: "地租", cat: "批地、屋宇與規劃", book: false,
+    hint: "政府作為批地業主每年收取的租金；新界 1898 年契續期至 2047 年及 1985 年後新批／續期契約均按物業應課差餉租值的 **3%** 徵收。",
+    ex: "GOVERNMENT RENT: 3% OF RATEABLE VALUE PER ANNUM" },
+  { id: "v089", en: "Rates", zh: "差餉", cat: "批地、屋宇與規劃", book: false,
+    hint: "香港政府按物業應課差餉租值（Rateable Value）徵收的物業稅項，按季預繳；有別於「地租（Government Rent）」。",
+    ex: "RATES AND GOVERNMENT RENT PAYABLE QUARTERLY" },
+  { id: "v090", en: "Certificate of Exemption", zh: "豁免證明書（丁屋豁免書）", cat: "批地、屋宇與規劃", book: false,
+    hint: "地政總署依《建築物條例（新界適用）條例》就新界豁免管制屋宇（如 3 層高、不逾 8.23 米、面積不逾 65.03 平方米的丁屋）發出的建屋豁免書。",
+    ex: "CERTIFICATE OF EXEMPTION IN RESPECT OF BUILDING WORKS" },
+  { id: "v091", en: "Owners' Corporation (OC)", zh: "業主立案法團", cat: "批地、屋宇與規劃", book: false,
+    hint: "按《建築物管理條例》（第 344 章）成立代表全體業主管理大廈公用部分的法人團體；查詢大廈維修保養工程應向法團或管理公司查詢。",
+    ex: "THE INCORPORATED OWNERS OF GRAND VIEW GARDEN" },
+  { id: "v092", en: "Compulsory Sale", zh: "強制售賣（強拍）", cat: "批地、屋宇與規劃", book: false,
+    hint: "發展商收購舊樓達法定業權份數門檻（2024 年 12 月修訂後指定地區 60 年以上舊樓降至 65%）後向土地審裁處申請拍賣重建。",
+    ex: "APPLICATION FOR COMPULSORY SALE FOR REDEVELOPMENT" },
+  { id: "v093", en: "Lease Term / Commencement of Lease Term", zh: "批約年期／租期開始日期", cat: "批地、屋宇與規劃", book: false,
+    hint: "查冊必看欄位！若新界地段寫 `99 YEARS` 由 `01/07/1898` 起計，代表原租期已於 1997-06-30 屆滿並自動免補地價續期 50 年至 2047 年，須繳 3% 地租。",
+    ex: "LEASE TERM: 99 YEARS | COMMENCEMENT: 01/07/1898" },
+
+  /* ==================== 4. 遺產與訴訟（16 詞） ==================== */
+  { id: "v094", en: "Approval Letter of Succession", zh: "遺產繼承批准書", cat: "遺產與訴訟", book: true,
+    hint: "涉及新界土地或祖堂／特定受限制物業遺產繼承時，由有關主管當局核准繼承安排的批准文件。",
+    ex: "APPROVAL LETTER OF SUCCESSION REGISTERED" },
+  { id: "v095", en: "Assent", zh: "允許書（遺產轉移允許書）", cat: "遺產與訴訟", book: true,
+    hint: "遺產代理人（執行人或管理人）完成遺產承辦後，將死者物業業權正式轉移予受益人所簽立的契據文件。",
+    ex: "ASSENT BY EXECUTOR TO BENEFICIARY" },
+  { id: "v096", en: "Certificate of Exemption of Estate Duty", zh: "豁免遺產稅證明書", cat: "遺產與訴訟", book: true,
+    hint: "2006 年 2 月 11 日香港廢除遺產稅前身故的業主，遺產代理人處理物業前須取得稅務局發出的遺產稅豁免或清繳證明書並註冊。",
+    ex: "CERTIFICATE OF EXEMPTION FROM ESTATE DUTY (ESTATE OF THE DECEASED)" },
+  { id: "v097", en: "Death Certificate", zh: "死亡證", cat: "遺產與訴訟", book: true,
+    hint: "聯權共有人（Joint Tenant）之一去世後，尚存共有人出售物業前須將死亡證核證副本送交土地註冊處註冊以證明生存者取得權。",
+    ex: "CERTIFIED TRUE COPY OF DEATH CERTIFICATE" },
+  { id: "v098", en: "Letters of Administration", zh: "遺產管理委任書（遺產管理書）", cat: "遺產與訴訟", book: true,
+    hint: "業主在**沒有立遺囑**（無遺囑）的情況下身故，由高等法院遺產承辦處頒發給遺產管理人，賦權處置死者物業。",
+    ex: "LETTERS OF ADMINISTRATION GRANTED BY HIGH COURT" },
+  { id: "v099", en: "Probate", zh: "遺囑認證", cat: "遺產與訴訟", book: true,
+    hint: "業主生前**立有有效遺囑**並去世後，由高等法院遺產承辦處向遺囑執行人頒發的授權書，憑此方可合法出售或轉讓遺產物業。",
+    ex: "GRANT OF PROBATE TO THE EXECUTOR" },
+  { id: "v100", en: "Plaintiff", zh: "原告人", cat: "遺產與訴訟", book: true,
+    hint: "民事訴訟中提出起訴的一方；查冊待決案件（Lis Pendens）或押記令上常見 `PLAINTIFF` 與 `DEFENDANT`。",
+    ex: "PLAINTIFF VS DEFENDANT (HIGH COURT ACTION)" },
+  { id: "v101", en: "Defendant", zh: "被告人", cat: "遺產與訴訟", book: true,
+    hint: "民事訴訟中被起訴的一方（如欠債業主被債權人入稟追債並申請押記令釘契）。",
+    ex: "CHARGING ORDER AGAINST DEFENDANT'S INTEREST" },
+  { id: "v102", en: "Executor", zh: "遺囑執行人", cat: "遺產與訴訟", book: false,
+    hint: "死者生前在遺囑中委任、負責申請遺囑認證（Probate）及管理／出售遺產物業的人士。",
+    ex: "SELLING AS SOLE EXECUTOR OF THE DECEASED" },
+  { id: "v103", en: "Administrator", zh: "遺產管理人", cat: "遺產與訴訟", book: false,
+    hint: "死者無立遺囑時，由法院透過遺產管理書（Letters of Administration）委任以處理死者資產與物業的人士。",
+    ex: "ADMINISTRATOR OF THE ESTATE OF THE DECEASED" },
+  { id: "v104", en: "Intestate", zh: "無遺囑（身故）", cat: "遺產與訴訟", book: false,
+    hint: "指死者去世前未立有效遺囑，其物業須按《無遺囑者遺產條例》法定次序分配予配偶及親屬。",
+    ex: "DIED INTESTATE — LETTERS OF ADMINISTRATION REQUIRED" },
+  { id: "v105", en: "Beneficiary", zh: "受益人", cat: "遺產與訴訟", book: false,
+    hint: "遺囑、信託或無遺囑遺產分配下享有物業或資產實益權益的人士。",
+    ex: "BENEFICIARY UNDER THE WILL / TRUST" },
+  { id: "v106", en: "Bankruptcy Order", zh: "破產令", cat: "遺產與訴訟", book: false,
+    hint: "法院頒布業主破產的命令；破產後業主資產（包括物業）歸屬破產管理署署長或受託人，業主無權自行出售，查冊可出現註冊紀錄。",
+    ex: "BANKRUPTCY ORDER REGISTERED AGAINST OWNER" },
+  { id: "v107", en: "Liquidator / Receiver", zh: "清盤人／接管人", cat: "遺產與訴訟", book: false,
+    hint: "有限公司清盤或違約時接管公司資產（含物業）並負責處置還債的法定人員；處理清盤中公司物業須核實其委任文件。",
+    ex: "APPOINTMENT OF RECEIVERS AND MANAGERS" },
+  { id: "v108", en: "Specific Performance", zh: "強制履行", cat: "遺產與訴訟", book: false,
+    hint: "衡平法救濟：因物業具獨特性，當買賣一方違約（如業主反口不賣）時，法院可頒令強制其按合約完成交易。",
+    ex: "CLAIM FOR SPECIFIC PERFORMANCE OF ASP" },
+  { id: "v109", en: "Injunction", zh: "禁制令", cat: "遺產與訴訟", book: false,
+    hint: "法院頒布的衡平法命令，禁止一方作出某行為（如禁止業主將物業轉售第三者或禁止違規改建）。",
+    ex: "INTERLOCUTORY INJUNCTION RESTRAINING DISPOSAL" },
+
+  /* ==================== 5. 租務、印花稅與居屋（21 詞） ==================== */
+  { id: "v110", en: "Tenancy Agreement", zh: "租約（租賃協議）", cat: "租務、印花稅與居屋", book: true,
+    hint: "業主與租客訂立的租賃合約（一般不逾 3 年）；須於**簽立日期起計 30 天內**加蓋印花，住宅新租約須於 1 個月內免費交 CR109。",
+    ex: "TENANCY AGREEMENT FOR A TERM OF 2 YEARS" },
+  { id: "v111", en: "Rental Agreement", zh: "租約（租賃合約）", cat: "租務、印花稅與居屋", book: true,
+    hint: "與 Tenancy Agreement 同義，實務及查冊中指涉物業出租的書面協議；超逾 3 年的租契（Lease）依法須以契據簽立並註冊。",
+    ex: "RENTAL AGREEMENT / LEASE EXCEEDING 3 YEARS" },
+  { id: "v112", en: "Landlord / Lessor", zh: "業主／出租人", cat: "租務、印花稅與居屋", book: false,
+    hint: "批出物業租賃權的一方；一般負責保持物業結構及外牆維修妥當，並給予租客管有而不受干擾的權利。",
+    ex: "LANDLORD (LESSOR) AND TENANT (LESSEE)" },
+  { id: "v113", en: "Tenant / Lessee", zh: "租客／承租人", cat: "租務、印花稅與居屋", book: false,
+    hint: "承租並享有物業獨有管有權的一方；第 7 章第 117(3) 條一般住宅租約有四大法定隱含契諾（不含禁養寵物及禁分租）。",
+    ex: "TENANT'S COVENANTS UNDER TENANCY AGREEMENT" },
+  { id: "v114", en: "Exclusive Possession", zh: "獨有管有權", cat: "租務、印花稅與居屋", book: false,
+    hint: "區分「租賃（Tenancy）」與「特許（Licence）」的核心法律要素——租客有權排斥他人（包括業主）任意進入物業。",
+    ex: "GRANT OF EXCLUSIVE POSSESSION FOR A FIXED TERM" },
+  { id: "v115", en: "Quiet Enjoyment", zh: "管有而不受干擾", cat: "租務、印花稅與居屋", book: false,
+    hint: "業主的隱含責任：確保租客在租期內安寧享用物業，不得無故騷擾、擅自闖入或截斷水電逼遷。",
+    ex: "COVENANT FOR QUIET ENJOYMENT" },
+  { id: "v116", en: "Forfeiture", zh: "沒收租賃權", cat: "租務、印花稅與居屋", book: false,
+    hint: "當租客欠租逾 15 天（第 7 章第 117(3)/126 條）或嚴重違約時，業主依法定程序終止租約並向審裁處／法院申請收回物業。",
+    ex: "RIGHT OF RE-ENTRY AND FORFEITURE" },
+  { id: "v117", en: "Break Clause", zh: "提早終止條文（生約條款）", cat: "租務、印花稅與居屋", book: false,
+    hint: "俗稱「一年死、一年生」中的生約權；緊記計算租約印花稅時，**提早解約權不縮短租期**（仍按總訂明 2 年計稅）。",
+    ex: "BREAK CLAUSE EXERCISABLE AFTER 12 MONTHS" },
+  { id: "v118", en: "Option to Renew", zh: "續租權", cat: "租務、印花稅與居屋", book: false,
+    hint: "賦予租客於原租期屆滿時優先續租的權利；計算租約印花稅時**續租權不計入租期**，惟續租權屬土地權益宜註冊保障。",
+    ex: "OPTION TO RENEW FOR A FURTHER TERM OF 2 YEARS" },
+  { id: "v119", en: "Rent-Free Period", zh: "免租期", cat: "租務、印花稅與居屋", book: false,
+    hint: "供租客裝修或搬遷而免付租金的期間；計算租約印花稅時，免租期**不計租金但仍計入總租期年數**以求平均年租。",
+    ex: "2 MONTHS RENT-FREE PERIOD FOR RENOVATION" },
+  { id: "v120", en: "Security Deposit", zh: "租賃按金（押金）", cat: "租務、印花稅與居屋", book: false,
+    hint: "保障業主免受租客欠租或損毀的款項（一般為兩個月租金；分間單位規管租賃法定上限為兩個月租金），不計入租約印花稅。",
+    ex: "SECURITY DEPOSIT EQUIVALENT TO 2 MONTHS' RENT" },
+  { id: "v121", en: "Fixtures and Fittings", zh: "裝置及設備（固定裝置與傢俬）", cat: "租務、印花稅與居屋", book: false,
+    hint: "租約及買賣協議須附清單列明交吉或連傢俬電器的範圍，避免交樓或退租時就冷氣機、廚櫃等歸屬起爭議。",
+    ex: "INVENTORY OF FIXTURES, FITTINGS AND APPLIANCES" },
+  { id: "v122", en: "Reinstatement", zh: "還原（復原條款）", cat: "租務、印花稅與居屋", book: false,
+    hint: "商業租約常見條款：要求租客退租交吉前自費拆除裝修並將舖位／寫字樓還原至起租時交樓狀態。",
+    ex: "REINSTATEMENT OF PREMISES UPON EXPIRATION" },
+  { id: "v123", en: "Regulated Tenancy / Subdivided Unit (SDU)", zh: "規管租賃／分間單位（劏房）", cat: "租務、印花稅與居屋", book: false,
+    hint: "受《業主與租客（綜合）條例》第 IVA 部規管：2+2 年租住權保障、首期禁加租、次期加幅封頂 10%、業主獨付印花稅及 60 日內交 AR2。",
+    ex: "PART IVA REGULATED TENANCY OF SUBDIVIDED UNIT" },
+  { id: "v124", en: "Tenancy Notice (Form CR109)", zh: "新租出或重訂協議通知書（表格 CR109）", cat: "租務、印花稅與居屋", book: false,
+    hint: "一般住宅租約訂立後 1 個月內免費交差估署批署（逾期 $310）；未批署不得起訴追租，但不影響土地註冊；非住宅無須遞交。",
+    ex: "FORM CR109 — NOTICE OF NEW LETTING OR RENEWAL" },
+  { id: "v125", en: "Ad Valorem Stamp Duty (AVD)", zh: "從價印花稅", cat: "租務、印花稅與居屋", book: false,
+    hint: "按買賣代價或市值（較高者）計稅；2024 年 2 月 28 日撤辣後 BSD/SSD/NRSD 均為 0%，公司買住宅亦改按第 2 標準 AVD 計稅。",
+    ex: "AD VALOREM STAMP DUTY (SCALE 2 RATES)" },
+  { id: "v126", en: "Letter for Removal of Alienation Restriction", zh: "解除轉讓限制通知書", cat: "租務、印花稅與居屋", book: false,
+    hint: "居屋業主向房委會繳清補價（Premium）後獲發的官方證明，憑此可在公開市場自由出售、出租或按揭單位。",
+    ex: "LETTER FOR THE REMOVAL OF ALIENATION RESTRICTION" },
+  { id: "v127", en: "Certificate of Availability for Sale", zh: "可供出售證明書", cat: "租務、印花稅與居屋", book: false,
+    hint: "未補價居屋／綠置居**賣方**於居屋第二市場放盤前須向房委會申請的文件；切勿與買方用的購買資格證明書混淆。",
+    ex: "HOS SECONDARY MARKET — CERTIFICATE OF AVAILABILITY FOR SALE" },
+  { id: "v128", en: "Certificate of Eligibility to Purchase", zh: "購買資格證明書", cat: "租務、印花稅與居屋", book: false,
+    hint: "未補價居屋第二市場**買方**（綠表或白居二）須向房委會申領的資格證明，有效期一般為 12 個月。",
+    ex: "CERTIFICATE OF ELIGIBILITY TO PURCHASE (VALID 12 MONTHS)" },
+  { id: "v129", en: "Premium", zh: "補地價（地價）", cat: "租務、印花稅與居屋", book: false,
+    hint: "居屋解除轉讓限制、契約修訂放寬用途或原址換地時，按市值評估須向房委會或地政總署補繳的金額。",
+    ex: "PAYMENT OF LAND PREMIUM ASSESSED BY LANDS DEPT / HA" },
+  { id: "v130", en: "Stamp Duty", zh: "印花稅（釐印費）", cat: "租務、印花稅與居屋", book: false,
+    hint: "買賣合約及租約均須加蓋印花（租約須於簽立日起 30 天內）；逾期最高罰款為稅款 10 倍，未打釐印文書一般不得於法庭作證據或註冊。",
+    ex: "STAMP DUTY ORDINANCE (CAP. 117)" },
+
+  /* ==================== 6. 代理實務、角色與合規（20 詞） ==================== */
+  { id: "v131", en: "Vendor / Assignor", zh: "賣方／轉讓人", cat: "代理實務、角色與合規", book: false,
+    hint: "出售物業的一方；在買賣合約中稱 Vendor，在轉讓契（Assignment）中稱 Assignor。",
+    ex: "VENDOR (ASSIGNOR) AND PURCHASER (ASSIGNEE)" },
+  { id: "v132", en: "Purchaser / Assignee", zh: "買方／承讓人", cat: "代理實務、角色與合規", book: false,
+    hint: "購入物業的一方；在買賣合約中稱 Purchaser，在轉讓契中稱 Assignee。",
+    ex: "PURCHASER (ASSIGNEE) UNDER THE ASSIGNMENT" },
+  { id: "v133", en: "Mortgagor / Mortgagee", zh: "按揭人（借款業主）／承按人（銀行）", cat: "代理實務、角色與合規", book: false,
+    hint: "極易混淆字根！`-or`（Mortgagor）是把物業押出的**借款業主**，`-ee`（Mortgagee）是借錢收押記的**銀行／財務公司**。",
+    ex: "MORTGAGOR (BORROWER) TO MORTGAGEE (BANK)" },
+  { id: "v134", en: "Estate Agent / Salesperson", zh: "地產代理／營業員", cat: "代理實務、角色與合規", book: false,
+    hint: "持地產代理（個人）牌照者方可出任辦事處經理及獨資／合夥經營；營業員牌照只可受僱從事代理工作，不可任經理。",
+    ex: "LICENSED ESTATE AGENT (E-LICENCE) / SALESPERSON (S-LICENCE)" },
+  { id: "v135", en: "Statement of Particulars of Business (SPOB)", zh: "營業詳情說明書", cat: "代理實務、角色與合規", book: false,
+    hint: "地產代理公司每開設一個營業地點（分行）須向監管局申請並展示於顯眼處，而非另行申請公司牌照。",
+    ex: "STATEMENT OF PARTICULARS OF BUSINESS DISPLAYED AT BRANCH" },
+  { id: "v136", en: "Exclusive Agency", zh: "獨家代理", cat: "代理實務、角色與合規", book: false,
+    hint: "賣方表格 3 委任唯一代理推銷（法例無設 3 個月上限）；期內經其他代理售出須付佣，但不可誤導賣方「獨家＝只代表賣方不代表買方」。",
+    ex: "EXCLUSIVE AGENCY UNDER ESTATE AGENCY AGREEMENT (FORM 3)" },
+  { id: "v137", en: "Dual Agency", zh: "雙邊代理", cat: "代理實務、角色與合規", book: false,
+    hint: "同一地產代理同時代表賣方及買方（或業主及租客）；須盡快書面披露雙邊關係及向另一方收取的佣金數額或收費率。",
+    ex: "DISCLOSURE OF DUAL AGENCY AND COMMISSION" },
+  { id: "v138", en: "Sub-listing / Co-operating Agent", zh: "分銷放盤／合作代理", cat: "代理實務、角色與合規", book: false,
+    hint: "主代理須先獲賣方書面同意方可分銷放盤；分銷代理接觸客戶前須披露持牌身分、牌號及分銷角色，且不得向主代理客戶直接索佣。",
+    ex: "SUB-LISTING AGENT CONSENT UNDER FORM 3" },
+  { id: "v139", en: "Property Information Form (Form 1)", zh: "物業資料表格（表格 1）", cat: "代理實務、角色與合規", book: false,
+    hint: "《常規規例》訂明表格：住宅買賣賣方代理須從訂明來源查核實用面積、樓齡、用途及產權負擔（包括已註冊建築命令）並填妥。",
+    ex: "FORM 1 — PROPERTY INFORMATION FORM" },
+  { id: "v140", en: "Letting Information Form (Form 2)", zh: "出租資料表格（表格 2）", cat: "代理實務、角色與合規", book: false,
+    hint: "住宅出租業主代理須填妥的訂明表格（非獨立單位如分租單一房間獲豁免表格 2，但第 13(4) 條土地查冊仍適用）。",
+    ex: "FORM 2 — LETTING INFORMATION FORM" },
+  { id: "v141", en: "Trust Account", zh: "信託戶口（客戶款項戶口）", cat: "代理實務、角色與合規", book: false,
+    hint: "《常規規例》第 12 條：代客收取的訂金／租金須存入認可機構信託戶口、即時發書面收據並保存收據與存款紀錄最少 **3 年**。",
+    ex: "CLIENT MONIES DEPOSITED INTO TRUST ACCOUNT" },
+  { id: "v142", en: "Code of Ethics", zh: "操守守則", cat: "代理實務、角色與合規", book: false,
+    hint: "監管局制訂的專業操守基準；違反《操守守則》或執業通告均可構成第 30 條紀律處分理由（罰款上限 $300,000、吊銷上限 2 年）。",
+    ex: "EAA CODE OF ETHICS & PRACTICE CIRCULARS" },
+  { id: "v143", en: "Misrepresentation", zh: "失實陳述", cat: "代理實務、角色與合規", book: false,
+    hint: "簽約前作出不真實的事實陳述誘使對方訂約（分欺詐、疏忽及無意三類），受害方可撤銷合約及／或申索損害賠償。",
+    ex: "FRAUDULENT / NEGLIGENT MISREPRESENTATION" },
+  { id: "v144", en: "Direct Marketing", zh: "直接促銷", cat: "代理實務、角色與合規", book: false,
+    hint: "受《私隱條例》規管：須獲同意、首次使用告知拒收權、接觸前核對公司「拒絕服務名單」（無須提交名單予私隱專員公署存檔）。",
+    ex: "OPT-OUT LIST FOR DIRECT MARKETING (CAP. 486)" },
+  { id: "v145", en: "Customer Due Diligence (CDD)", zh: "客戶盡職審查（防洗錢）", cat: "代理實務、角色與合規", book: false,
+    hint: "通告 23-01(CR)：識別及核實客戶及實益擁有人（25% 以上股權／控制權）身分，並自交易完成或關係終止起保存紀錄至少 **5 年**。",
+    ex: "AML/CTF CUSTOMER DUE DILIGENCE (5-YEAR RECORD)" },
+  { id: "v146", en: "Beneficial Owner", zh: "實益擁有人", cat: "代理實務、角色與合規", book: false,
+    hint: "最終擁有或控制客戶（如離岸 BVI 公司）逾 25% 股權或投票權的自然人；防洗黑錢審查必須穿透公司架構識別。",
+    ex: "IDENTIFICATION OF BENEFICIAL OWNER (>25% OWNERSHIP)" },
+  { id: "v147", en: "Suspicious Transaction Report (STR)", zh: "可疑交易報告", cat: "代理實務、角色與合規", book: false,
+    hint: "發現懷疑洗黑錢或恐怖分子資金籌集交易時須向聯合財富情報組（JFIU）提交報告，嚴禁向客戶通風報信（Tipping Off）。",
+    ex: "FILE STR TO JOINT FINANCIAL INTELLIGENCE UNIT (JFIU)" },
+  { id: "v148", en: "Sales Brochure / Price List", zh: "售樓說明書／價單", cat: "代理實務、角色與合規", book: false,
+    hint: "《一手住宅物業銷售條例》（第 621 章）：開售前最少 **7 日**提供雙語售樓書、最少 **3 日**提供價單，價單公布前不可收集無明確選擇購樓意向。",
+    ex: "SALES BROCHURE (7 DAYS) & PRICE LIST (3 DAYS) BEFORE SALE" },
+  { id: "v149", en: "Register of Transactions", zh: "成交紀錄冊", cat: "代理實務、角色與合規", book: false,
+    hint: "一手新盤賣方須於簽臨約後 **24 小時內**及簽正約後 **1 個工作日內**記入詳情，並於售樓處及指定網站供公眾免費查閱。",
+    ex: "REGISTER OF TRANSACTIONS (CAP. 621 SEC. 58–61)" },
+  { id: "v150", en: "Articles of Association", zh: "組織章程細則", cat: "代理實務、角色與合規", book: false,
+    hint: "高頻陷阱！2014 年 3 月新《公司條例》（第 622 章）已廢除香港有限公司的「組織章程大綱（Memorandum of Association）」，只保留章程細則。",
+    ex: "ARTICLES OF ASSOCIATION UNDER NEW COMPANIES ORDINANCE (CAP. 622)" },
+
+  /* ==================== 7. 估價與物業市場（10 詞） ==================== */
+  { id: "v151", en: "Market Value", zh: "市值", cat: "估價與物業市場", book: false,
+    hint: "於估值日期，自願買家與自願賣家在公開市場經適當推銷、均知情謹慎且不受強迫下達成交易的估計金額。",
+    ex: "ESTIMATED MARKET VALUE AS AT VALUATION DATE" },
+  { id: "v152", en: "Forced Sale Value", zh: "強迫售價", cat: "估價與物業市場", book: false,
+    hint: "賣方被迫在短時間內急售（如銀主盤拍賣）下的估計售價，一般低於正常市值。",
+    ex: "FORCED SALE VALUE < MARKET VALUE" },
+  { id: "v153", en: "Insurance Value / Reinstatement Cost", zh: "投保價／重建成本", cat: "估價與物業市場", book: false,
+    hint: "物業遭火災等損毀時清拆及重新興建的費用（連專業費），**不包括地價**且一般不扣折舊。",
+    ex: "FIRE INSURANCE VALUE EXCLUDES LAND VALUE" },
+  { id: "v154", en: "Direct Comparison Method", zh: "直接比較法", cat: "估價與物業市場", book: false,
+    hint: "最常用於交投活躍的住宅單位：以近期同類**成交價**（非叫價）為基準，按面積、樓層、景觀、樓齡及時間作調整。",
+    ex: "DIRECT COMPARISON OF RECENT TRANSACTIONS" },
+  { id: "v155", en: "Investment Method / Income Capitalisation", zh: "投資計算法（收益資本化法）", cat: "估價與物業市場", book: false,
+    hint: "適用於商舖、寫字樓等收租物業：估值 ＝ 每年**淨租金收入** ÷ 資本化率（或 × 年期乘數 YP）。",
+    ex: "VALUE = NET ANNUAL RENTAL INCOME ÷ CAPITALISATION RATE" },
+  { id: "v156", en: "Capitalisation Rate (Cap Rate)", zh: "資本化率（回報率）", cat: "估價與物業市場", book: false,
+    hint: "投資者要求的淨租金回報率；與物業估值成**反比**（資本化率越低，同樣租金計算出的物業價值越高）。",
+    ex: "CAP RATE 4% → YP IN PERPETUITY = 25" },
+  { id: "v157", en: "Profits Method", zh: "利潤計算法", cat: "估價與物業市場", book: false,
+    hint: "適用於價值取決於業務經營表現且缺乏同類租售成交的特殊物業，例如酒店、戲院、主題公園及油站。",
+    ex: "PROFITS METHOD FOR HOTELS AND CINEMAS" },
+  { id: "v158", en: "Replacement Cost Method", zh: "重置成本法（成本法）", cat: "估價與物業市場", book: false,
+    hint: "適用於缺乏市場成交的特殊建築（學校、教堂、醫院）：估值 ＝ 地價 ＋ 重建成本 － 折舊。",
+    ex: "VALUE = LAND VALUE + REPLACEMENT COST − DEPRECIATION" },
+  { id: "v159", en: "Residual Method", zh: "餘值法（剩餘法）", cat: "估價與物業市場", book: false,
+    hint: "評估發展用地／重建地盤價值：地價 ＝ 發展完成後總值（GDV） － 建築費 － 專業費及利息 － 發展商利潤。",
+    ex: "LAND VALUE = GDV − CONSTRUCTION − FEES/INTEREST − PROFIT" },
+  { id: "v160", en: "Discounted Cash Flow (DCF)", zh: "現金流轉折現法", cat: "估價與物業市場", book: false,
+    hint: "把大型投資項目未來各年的淨現金流及期末轉售價，按折現率逐期折算回現值（NPV）以評估投資價值。",
+    ex: "DISCOUNTED CASH FLOW (DCF) VALUATION" }
+];
+
+</script>
+<script>
 /* assets/js/data/forms.js */
 /* 訂明表格 — 表格 1–6 及其他常用表格 */
 window.FORMS = [
@@ -21552,6 +22112,7 @@ window.FORMS = [
     mocks: [],          // {id, ts, score, p1, p2, total, pass, secs, answers}
     flags: {},          // qid -> ts  標記／待重溫
     flagsOff: {},       // qid -> ts  取消標記時間（供跨裝置同步）
+    vocab: {},          // vid -> {st:0|1|2, ts} 英文詞彙閃卡掌握度
     streak: { days: [], last: null }
   };
   let S = load();
@@ -21563,7 +22124,8 @@ window.FORMS = [
       const o = JSON.parse(raw);
       const st = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STORE)), o, {
         settings: Object.assign({}, DEFAULT_STORE.settings, o.settings || {}),
-        flagsOff: Object.assign({}, o.flagsOff || {})
+        flagsOff: Object.assign({}, o.flagsOff || {}),
+        vocab: Object.assign({}, o.vocab || {})
       });
       // 考期資料更新：把「沿用舊預設」或「已過去」的考試日期對齊監管局最新公布
       const next = (window.EXAM_SCHEDULE || {}).examDate;
@@ -21632,6 +22194,7 @@ window.FORMS = [
     out.mocks = Array.isArray(o.mocks) ? o.mocks : [];
     out.flags = (o.flags && typeof o.flags === "object") ? o.flags : {};
     out.flagsOff = (o.flagsOff && typeof o.flagsOff === "object") ? o.flagsOff : {};
+    out.vocab = (o.vocab && typeof o.vocab === "object") ? o.vocab : {};
     out.streak = (o.streak && Array.isArray(o.streak.days)) ? { days: o.streak.days.slice(), last: o.streak.last || null } : { days: [], last: null };
     return out;
   }
@@ -21653,6 +22216,15 @@ window.FORMS = [
     nKeys.forEach((k) => {
       const v = Math.max(Number(L.notesRead[k] || 0), Number(R.notesRead[k] || 0));
       if (v) out.notesRead[k] = v;
+    });
+
+    // 英文詞彙閃卡掌握度：逐詞以較新時間戳為準
+    const vKeys = new Set(Object.keys(L.vocab).concat(Object.keys(R.vocab)));
+    vKeys.forEach((k) => {
+      const a = L.vocab[k], b = R.vocab[k];
+      if (!a) { out.vocab[k] = Object.assign({}, b); return; }
+      if (!b) { out.vocab[k] = Object.assign({}, a); return; }
+      out.vocab[k] = Object.assign({}, (Number(b.ts || 0) > Number(a.ts || 0)) ? b : a);
     });
 
     // 學習日數：聯集去重排序
@@ -21730,6 +22302,7 @@ window.FORMS = [
   function canQuietRefresh() {
     const h = (location.hash || "#/home").split("?")[0];
     if (MK || (PR && !PR.finished)) return false;
+    if (h === "#/vocab") return !VC || VC.mode === "list";
     return h === "#/home" || h === "#/stats" || h === "#/settings" || h === "#/mock" || h === "#/notes" || h.indexOf("#/notes/") === 0;
   }
 
@@ -21893,6 +22466,7 @@ window.FORMS = [
   const LAWS = window.LAWS || [];
   const CIRCULARS = window.CIRCULARS || [];
   const TERMS = window.TERMS || [];
+  const VOCAB = window.VOCAB || [];
   const FORMS = window.FORMS || [];
 
   const BANK_BY_ID = {}; BANK.forEach((q) => { BANK_BY_ID[q.id] = q; });
@@ -21958,6 +22532,7 @@ window.FORMS = [
     { h: "#/syllabus", t: "考試大綱", c: "八個部份 · 認知水平 · 命題範圍", go: viewSyllabus },
     { h: "#/notes", t: "溫習手冊", c: "按考試大綱編排的重點筆記", go: viewNotesIndex },
     { h: "#/practice", t: "題庫練習", c: "逐題講解 · 錯題重練", go: viewPracticeSetup },
+    { h: "#/vocab", t: "英文詞彙閃卡", c: "課本常用 50 詞 · 查冊與實務英中閃卡", go: viewVocab },
     { h: "#/mock", t: "模擬考試", c: "50 題 · 3 小時 · 真實計分", go: viewMockSetup },
     { h: "#/landsearch", t: "文件與範本", c: "查冊文件 · 法定表格 · 合約範本", go: viewLandSearch },
     { h: "#/law", t: "法例原文", c: "條文摘錄 · 中英對照", go: viewLaw },
@@ -21970,11 +22545,11 @@ window.FORMS = [
   function buildNav() {
     const groups = [
       { name: "開始", items: ["#/home", "#/exam", "#/syllabus"] },
-      { name: "學習", items: ["#/notes", "#/practice"] },
+      { name: "學習", items: ["#/notes", "#/practice", "#/vocab"] },
       { name: "實戰", items: ["#/mock", "#/landsearch"] },
       { name: "參考", items: ["#/law", "#/circulars", "#/tools", "#/stats", "#/settings"] }
     ];
-    const ic = { "#/home": "◉", "#/exam": "▣", "#/syllabus": "☰", "#/notes": "✎", "#/practice": "✓", "#/mock": "⏱", "#/landsearch": "⌕", "#/law": "§", "#/circulars": "◈", "#/tools": "⚒", "#/stats": "▤", "#/settings": "⚙" };
+    const ic = { "#/home": "◉", "#/exam": "▣", "#/syllabus": "☰", "#/notes": "✎", "#/practice": "✓", "#/vocab": "Aa", "#/mock": "⏱", "#/landsearch": "⌕", "#/law": "§", "#/circulars": "◈", "#/tools": "⚒", "#/stats": "▤", "#/settings": "⚙" };
     $("#nav").innerHTML = groups.map((g) =>
       '<div class="grp">' + g.name + "</div>" + g.items.map((h) => {
         const r = ROUTES.find((x) => x.h === h);
@@ -22063,9 +22638,10 @@ window.FORMS = [
         "</div>" +
       "</div>" +
 
-      '<div class="grid g3" style="margin-top:16px">' +
+      '<div class="grid g4" style="margin-top:16px">' +
         quickCard("繼續溫習", "由上一次未完成的部份接續", "#/notes", "✎") +
         quickCard("開始練習", "按部份篩選 · 即時講解", "#/practice", "✓") +
+        quickCard("英文詞彙閃卡", "已掌握 " + VOCAB.filter((v) => S.vocab[v.id] && S.vocab[v.id].st === 2).length + "/" + VOCAB.length + " · 含課本 50 詞", "#/vocab", "Aa") +
         quickCard("模擬考試", "50 題 · 180 分鐘 · 60% 合格", "#/mock", "⏱") +
       "</div>" +
       scheduleCard() +
@@ -22561,6 +23137,512 @@ window.FORMS = [
       PR = { mode: PR.mode, shuffle: PR.shuffle, list: wrong, i: 0, answers: {}, revealed: {}, startTs: Date.now() };
       runPractice();
     };
+  }
+
+  /* ------------------------------ 英文詞彙閃卡 ------------------------------ */
+  let VC = {
+    mode: "card",       // "card" | "quiz" | "list"
+    scope: "all",       // "all" | "book" | category name
+    mastery: "all",     // "all" | "todo" | "review" | "done"
+    dir: "en2zh",       // "en2zh" | "zh2en"
+    autoSpeak: false,
+    queue: [],
+    i: 0,
+    flipped: false,
+    session: { ok: 0, mid: 0, bad: 0, badIds: [] },
+    quizSize: 10,
+    quiz: null,
+    search: ""
+  };
+
+  function vocabCats() {
+    const out = [];
+    VOCAB.forEach((v) => { if (v.cat && out.indexOf(v.cat) < 0) out.push(v.cat); });
+    return out;
+  }
+  function vocabState(id) {
+    const r = S.vocab && S.vocab[id];
+    return r ? Number(r.st || 0) : 0;
+  }
+  function setVocabState(id, st) {
+    S.vocab = S.vocab || {};
+    S.vocab[id] = { st: st, ts: Date.now() };
+    touchStreak();
+    save();
+  }
+  function vocabByScope(scope) {
+    if (scope === "book") return VOCAB.filter((v) => !!v.book);
+    if (scope && scope !== "all") return VOCAB.filter((v) => v.cat === scope);
+    return VOCAB.slice();
+  }
+  function vocabFiltered() {
+    let list = vocabByScope(VC.scope);
+    if (VC.mastery === "todo") list = list.filter((v) => vocabState(v.id) !== 2);
+    else if (VC.mastery === "review") list = list.filter((v) => vocabState(v.id) === 1);
+    else if (VC.mastery === "done") list = list.filter((v) => vocabState(v.id) === 2);
+    return list;
+  }
+  function speakEn(text) {
+    if (!text) return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      toast("此瀏覽器暫不支援語音朗讀");
+      return;
+    }
+    try {
+      const clean = String(text).replace(/\s*\/\s*/g, ", ").replace(/'/g, "");
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = "en-GB";
+      u.rate = 0.94;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const pick = voices.find((v) => /^en-GB/i.test(v.lang)) ||
+        voices.find((v) => /^en-US/i.test(v.lang)) ||
+        voices.find((v) => /^en/i.test(v.lang));
+      if (pick) u.voice = pick;
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      toast("語音播放失敗，請檢查裝置音量設定");
+    }
+  }
+  function vcBuildQueue(doShuffle) {
+    const list = vocabFiltered();
+    VC.queue = doShuffle ? shuffleArr(list) : list;
+    VC.i = 0;
+    VC.flipped = false;
+    VC.session = { ok: 0, mid: 0, bad: 0, badIds: [] };
+  }
+  function vcStartQuiz(customList) {
+    const pool = customList && customList.length ? customList.slice() : vocabByScope(VC.scope);
+    if (!pool.length) { VC.quiz = null; return; }
+    const count = customList ? pool.length : Math.min(VC.quizSize || 10, pool.length);
+    const picked = shuffleArr(pool).slice(0, count);
+    const qs = picked.map((v) => {
+      const sameCat = VOCAB.filter((x) => x.id !== v.id && x.cat === v.cat);
+      const others = VOCAB.filter((x) => x.id !== v.id && x.cat !== v.cat);
+      const cand = shuffleArr(sameCat).concat(shuffleArr(others));
+      const keyField = VC.dir === "en2zh" ? "zh" : "en";
+      const used = new Set([v[keyField]]);
+      const opts = [{ id: v.id, text: v[keyField], ok: true }];
+      for (let k = 0; k < cand.length && opts.length < 5; k++) {
+        const val = cand[k][keyField];
+        if (!used.has(val)) { used.add(val); opts.push({ id: cand[k].id, text: val, ok: false }); }
+      }
+      return { v: v, opts: shuffleArr(opts), picked: null };
+    });
+    VC.quiz = { list: qs, i: 0, right: 0, wrongIds: [], finished: false };
+  }
+  function viewVocab() {
+    const pre = new URLSearchParams((location.hash.split("?")[1] || ""));
+    const qParam = pre.get("q");
+    if (qParam) {
+      VC.mode = "list";
+      VC.scope = "all";
+      VC.mastery = "all";
+      VC.search = qParam;
+      VC._fromQuery = true;
+    } else {
+      if (VC._fromQuery) { VC.search = ""; VC._fromQuery = false; }
+      if (!VC.queue.length && VC.mode === "card") vcBuildQueue(false);
+    }
+    if (VC.mode === "quiz" && !VC.quiz) vcStartQuiz();
+    renderVocab();
+  }
+  function renderVocab() {
+    const total = VOCAB.length;
+    const bookAll = VOCAB.filter((v) => v.book);
+    const mastered = VOCAB.filter((v) => vocabState(v.id) === 2).length;
+    const bookMastered = bookAll.filter((v) => vocabState(v.id) === 2).length;
+    const reviewCnt = VOCAB.filter((v) => vocabState(v.id) === 1).length;
+    const pctAll = total ? Math.round(mastered / total * 100) : 0;
+    const pctBook = bookAll.length ? Math.round(bookMastered / bookAll.length * 100) : 0;
+    const cats = vocabCats();
+
+    const scopeChips =
+      '<button class="chip' + (VC.scope === "all" ? " on" : "") + '" data-vc-scope="all">全部（' + total + "）</button>" +
+      '<button class="chip' + (VC.scope === "book" ? " on" : "") + '" data-vc-scope="book">★ 課本常用詞（' + bookAll.length + "）</button>" +
+      cats.map((c) => {
+        const n = VOCAB.filter((v) => v.cat === c).length;
+        return '<button class="chip' + (VC.scope === c ? " on" : "") + '" data-vc-scope="' + esc(c) + '">' + esc(c) + "（" + n + "）</button>";
+      }).join("");
+
+    const bodyHtml = VC.mode === "card" ? renderVocabCard()
+      : VC.mode === "quiz" ? renderVocabQuiz()
+      : renderVocabList();
+
+    $("#view").innerHTML =
+      '<div class="card pad">' +
+        '<div class="between" style="flex-wrap:wrap;gap:12px">' +
+          '<div>' +
+            '<h2 style="font-size:19px">英文詞彙閃卡</h2>' +
+            '<p class="sub small" style="margin-top:4px">收錄課本核心 <b>' + bookAll.length + ' 詞</b>與查冊、按揭、批地、租務、合規等實務詞彙共 <b>' + total + ' 詞</b>；掌握進度會隨雲端同步至平板與手機。</p>' +
+          "</div>" +
+          '<div class="btn-row" id="vcModes">' +
+            '<button class="chip' + (VC.mode === "card" ? " on" : "") + '" data-vc-mode="card">🃏 閃卡背誦</button>' +
+            '<button class="chip' + (VC.mode === "quiz" ? " on" : "") + '" data-vc-mode="quiz">⚡ 英中速測</button>' +
+            '<button class="chip' + (VC.mode === "list" ? " on" : "") + '" data-vc-mode="list">📋 詞彙總表</button>' +
+          "</div>" +
+        "</div>" +
+        '<div class="grid g2" style="margin-top:12px;gap:12px">' +
+          '<div>' +
+            '<div class="between tiny" style="margin-bottom:4px"><span>整體已掌握</span><span class="num muted"><b>' + mastered + "</b> / " + total + "（" + pctAll + "%）" + (reviewCnt ? " · 需重溫 " + reviewCnt : "") + "</span></div>" +
+            '<div class="bar"><i style="width:' + pctAll + '%"></i></div>' +
+          "</div>" +
+          '<div>' +
+            '<div class="between tiny" style="margin-bottom:4px"><span>★ 課本常用詞掌握</span><span class="num muted"><b>' + bookMastered + "</b> / " + bookAll.length + "（" + pctBook + "%）</span></div>" +
+            '<div class="bar"><i style="width:' + pctBook + '%;background:var(--gold)"></i></div>' +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+
+      '<div class="card pad" style="margin-top:14px">' +
+        '<div class="btn-row" id="vcScopes">' + scopeChips + "</div>" +
+        '<div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">' +
+          (VC.mode !== "quiz"
+            ? '<div class="btn-row" id="vcMastery">' +
+                [["all", "全部狀態"], ["todo", "未熟記"], ["review", "需重溫"], ["done", "已掌握"]].map((m) =>
+                  '<button class="chip' + (VC.mastery === m[0] ? " on" : "") + '" data-vc-m="' + m[0] + '">' + m[1] + "</button>").join("") +
+              "</div>"
+            : '<div class="btn-row" id="vcQSize">' +
+                [10, 20, 30].map((n) =>
+                  '<button class="chip' + (VC.quizSize === n ? " on" : "") + '" data-vc-qsize="' + n + '">' + n + " 題</button>").join("") +
+              "</div>") +
+          '<span class="spacer"></span>' +
+          (VC.mode !== "list"
+            ? '<button class="btn sm" data-act="vcDir">' + (VC.dir === "en2zh" ? "方向：英 → 中 ⇄" : "方向：中 → 英 ⇄") + "</button>"
+            : "") +
+          (VC.mode === "card"
+            ? '<button class="btn sm' + (VC.autoSpeak ? " primary" : "") + '" data-act="vcAutoSpeak" title="換卡或翻面時自動朗讀英文">🔊 自動發音：' + (VC.autoSpeak ? "開" : "關") + "</button>" +
+              '<button class="btn sm" data-act="vcShuffle">🔀 洗牌</button>'
+            : "") +
+          (VC.mode === "quiz"
+            ? '<button class="btn sm primary" data-act="vcNewQuiz">↻ 重新出題</button>'
+            : "") +
+        "</div>" +
+      "</div>" +
+
+      '<div id="vcStage" style="margin-top:14px">' + bodyHtml + "</div>";
+
+    bindVocabEvents();
+  }
+
+  function renderVocabCard() {
+    if (!VC.queue.length) {
+      return '<div class="card pad empty"><div class="big">✓</div>' +
+        '<div style="font-weight:700;color:var(--ink)">此篩選條件下暫無詞彙</div>' +
+        '<p class="small sub" style="margin-top:6px">可能這個分類已全部標記為「已掌握」，或尚未有標記為「需重溫」的詞彙。</p>' +
+        '<div class="btn-row" style="justify-content:center;margin-top:12px">' +
+          '<button class="btn primary" data-act="vcResetFilter">顯示全部詞彙</button>' +
+        "</div></div>";
+    }
+    if (VC.i >= VC.queue.length) {
+      const ss = VC.session;
+      const badUniq = Array.from(new Set(ss.badIds || []));
+      return '<div class="fc-stage"><div class="card pad" style="text-align:center;padding:28px 22px">' +
+        '<div class="pill green">本輪完成</div>' +
+        '<h3 style="font-size:21px;margin-top:10px">太好了！你已完成本輪閃卡</h3>' +
+        '<div class="grid g3" style="margin-top:16px;text-align:left">' +
+          stat("已掌握", ss.ok, "熟記無誤") +
+          stat("模糊", ss.mid, "待進一步鞏固") +
+          stat("唔記得", badUniq.length, "已納入需重溫") +
+        "</div>" +
+        '<div class="btn-row" style="justify-content:center;margin-top:18px">' +
+          (badUniq.length ? '<button class="btn primary" data-act="vcRetryBad">只重溫唔記得的 ' + badUniq.length + " 詞</button>" : "") +
+          '<button class="btn' + (badUniq.length ? "" : " primary") + '" data-act="vcShuffle">🔀 洗牌再背一次</button>' +
+          '<button class="btn" data-act="vcGoQuiz">⚡ 用此範圍做速測</button>' +
+        "</div></div></div>";
+    }
+
+    const v = VC.queue[VC.i];
+    const st = vocabState(v.id);
+    const pct = Math.round((VC.i / VC.queue.length) * 100);
+    const showSpeak = VC.dir === "en2zh" || VC.flipped;
+    const statusPill = st === 2 ? '<span class="pill green">✓ 已掌握</span>'
+      : st === 1 ? '<span class="pill red">需重溫</span>'
+      : '<span class="pill gray">未熟記</span>';
+
+    let mainHtml = "";
+    if (!VC.flipped) {
+      if (VC.dir === "en2zh") {
+        mainHtml = '<div class="fc-en">' + esc(v.en) + "</div>" +
+          '<div class="fc-prompt">想一想中文意思及查冊／實務用途</div>';
+      } else {
+        mainHtml = '<div class="fc-zh">' + esc(v.zh) + "</div>" +
+          '<div class="fc-prompt">想一想對應的英文術語</div>';
+      }
+    } else {
+      mainHtml =
+        (VC.dir === "en2zh"
+          ? '<div class="fc-pair">' + esc(v.en) + '</div><div class="fc-zh">' + esc(v.zh) + "</div>"
+          : '<div class="fc-pair">' + esc(v.zh) + '</div><div class="fc-en">' + esc(v.en) + "</div>") +
+        '<div class="fc-detail">' +
+          '<div class="tiny" style="font-weight:800;color:var(--brand-ink);letter-spacing:.06em;margin-bottom:4px">◆ 考試與實務重點</div>' +
+          '<div class="fc-hint">' + md(v.hint || "") + "</div>" +
+          (v.ex ? '<div class="fc-ex"><span style="font-family:inherit;font-weight:700;color:var(--muted)">常見寫法：</span>' + esc(v.ex) + "</div>" : "") +
+        "</div>";
+    }
+
+    return '<div class="fc-stage">' +
+      '<div class="progressline" style="margin-bottom:10px">' +
+        '<span>進度</span>' +
+        '<div class="bar" style="flex:1"><i style="width:' + pct + '%"></i></div>' +
+        '<span class="num"><b>' + (VC.i + 1) + "</b> / " + VC.queue.length + "</span>" +
+      "</div>" +
+      '<div class="fc-card' + (VC.flipped ? " flipped" : "") + '" id="vcCard" role="button" tabindex="0">' +
+        '<div class="fc-top">' +
+          '<span class="pill gray">' + esc(v.cat) + "</span>" +
+          (v.book ? '<span class="pill gold">★ 課本常用詞</span>' : "") +
+          statusPill +
+          '<span class="spacer"></span>' +
+          (showSpeak ? '<button class="fc-speak" data-act="vcSpeak" data-en="' + esc(v.en) + '" title="朗讀英文發音">🔊 朗讀</button>' : "") +
+        "</div>" +
+        '<div class="fc-main">' + mainHtml + "</div>" +
+        '<div class="fc-foot">' + (VC.flipped ? "點按卡片可翻回正面 · 請在下方標記熟悉程度" : "點按卡片翻面看解釋") + "</div>" +
+      "</div>" +
+
+      (VC.flipped
+        ? '<div class="fc-rate">' +
+            '<button class="btn fc-btn-bad" data-act="vcRate" data-r="bad"><span>✕ 唔記得（重溫）</span><small>幾張後再出現 · 鍵 1</small></button>' +
+            '<button class="btn fc-btn-mid" data-act="vcRate" data-r="mid"><span>△ 模糊</span><small>列入需重溫 · 鍵 2</small></button>' +
+            '<button class="btn fc-btn-ok" data-act="vcRate" data-r="ok"><span>✓ 已掌握</span><small>標記熟記 · 鍵 3</small></button>' +
+          "</div>"
+        : '<div style="margin-top:14px;text-align:center"><button class="btn primary lg" data-act="vcFlip" style="min-width:210px">翻面看答案</button></div>') +
+
+      '<div class="between" style="margin-top:14px">' +
+        '<button class="btn ghost sm" data-act="vcPrev"' + (VC.i === 0 ? " disabled" : "") + ">← 上一張</button>" +
+        '<span class="tiny muted fc-kbd-tip">快捷鍵：<span class="kbd">Space</span> 翻面 · <span class="kbd">1</span>/<span class="kbd">2</span>/<span class="kbd">3</span> 評分 · <span class="kbd">S</span> 朗讀</span>' +
+        '<button class="btn ghost sm" data-act="vcNext">跳過 / 下一張 →</button>' +
+      "</div>" +
+    "</div>";
+  }
+
+  function renderVocabQuiz() {
+    const qz = VC.quiz;
+    if (!qz || !qz.list.length) {
+      return '<div class="card pad empty"><div class="big">⚡</div>此範圍沒有可出題的詞彙</div>';
+    }
+    if (qz.finished) {
+      const pct = Math.round(qz.right / qz.list.length * 100);
+      const wrongItems = qz.list.filter((it) => it.picked !== null && !it.opts[it.picked].ok);
+      return '<div class="fc-stage"><div class="card pad" style="text-align:center;padding:26px 22px">' +
+        '<div class="tiny muted">英中速測結果</div>' +
+        '<div style="font-size:46px;font-weight:800;color:' + (pct >= 80 ? "var(--green)" : pct >= 60 ? "var(--gold)" : "var(--red)") + '">' + pct + "%</div>" +
+        '<div class="sub">' + qz.right + " / " + qz.list.length + " 詞答對" + (wrongItems.length ? " · 答錯詞彙已自動標記為「需重溫」" : " · 全部答對！") + "</div>" +
+        '<div class="btn-row" style="justify-content:center;margin-top:16px">' +
+          (wrongItems.length ? '<button class="btn primary" data-act="vcRetryQuizWrong">重測答錯的 ' + wrongItems.length + " 詞</button>" : "") +
+          '<button class="btn' + (wrongItems.length ? "" : " primary") + '" data-act="vcNewQuiz">再來一輪（' + VC.quizSize + " 題）</button>" +
+          '<button class="btn" data-act="vcBackCard">返回閃卡背誦</button>' +
+        "</div>" +
+      "</div>" +
+      (wrongItems.length
+        ? '<div class="card" style="margin-top:14px;overflow:hidden">' +
+            '<div style="padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px">本輪答錯詞彙複習</div>' +
+            wrongItems.map((it) =>
+              '<div class="fc-row"><div class="fc-row-main">' +
+                '<div class="fc-row-en">' + esc(it.v.en) + (it.v.book ? ' <span class="pill gold">★ 課本</span>' : "") + "</div>" +
+                '<div class="fc-row-zh">' + esc(it.v.zh) + "</div>" +
+                '<div class="small sub" style="margin-top:4px">' + md(it.v.hint || "") + "</div>" +
+              '</div><div class="fc-row-acts"><button class="fc-speak" data-act="vcSpeak" data-en="' + esc(it.v.en) + '">🔊 朗讀</button></div></div>'
+            ).join("") +
+          "</div>"
+        : "") +
+      "</div>";
+    }
+
+    const cur = qz.list[qz.i];
+    const v = cur.v;
+    const answered = cur.picked !== null;
+    const pct = Math.round((qz.i / qz.list.length) * 100);
+    const promptTxt = VC.dir === "en2zh" ? v.en : v.zh;
+    const subTxt = VC.dir === "en2zh" ? "請選出最準確的中文意思：" : "請選出對應的英文術語：";
+
+    return '<div class="fc-stage">' +
+      '<div class="progressline" style="margin-bottom:10px">' +
+        '<span>速測進度</span><div class="bar" style="flex:1"><i style="width:' + pct + '%"></i></div>' +
+        '<span class="num">' + (qz.i + 1) + " / " + qz.list.length + "</span>" +
+      "</div>" +
+      '<div class="card pad">' +
+        '<div class="qhead">' +
+          '<span class="pill gray">' + esc(v.cat) + "</span>" +
+          (v.book ? '<span class="pill gold">★ 課本常用詞</span>' : "") +
+          '<span class="spacer"></span>' +
+          (VC.dir === "en2zh" || answered ? '<button class="fc-speak" data-act="vcSpeak" data-en="' + esc(v.en) + '">🔊 朗讀</button>' : "") +
+        "</div>" +
+        '<div class="tiny muted">' + subTxt + "</div>" +
+        '<div class="' + (VC.dir === "en2zh" ? "fc-en" : "fc-zh") + '" style="margin:8px 0 16px;font-size:clamp(20px,2.8vw,26px)">' + esc(promptTxt) + "</div>" +
+        '<div class="opts" id="vcQuizOpts">' +
+          cur.opts.map((op, idx) => {
+            let cls = "opt";
+            if (answered) {
+              cls += " dis";
+              if (op.ok) cls += " correct";
+              else if (cur.picked === idx) cls += " wrong";
+            }
+            return '<button class="' + cls + '" data-qopt="' + idx + '"><span class="k">' + LETTERS[idx] + '</span><span class="tx">' + esc(op.text) + "</span></button>";
+          }).join("") +
+        "</div>" +
+        (answered
+          ? '<div class="expl"><div class="eh">' + (cur.opts[cur.picked].ok ? "✓ 答對" : "✕ 答錯 · 正確答案：" + esc(VC.dir === "en2zh" ? v.zh : v.en)) + "</div>" +
+              '<div class="eb">' + md(v.hint || "") + (v.ex ? '<div class="fc-ex" style="margin-top:8px">' + esc(v.ex) + "</div>" : "") + "</div></div>" +
+            '<div class="between" style="margin-top:14px"><span class="tiny muted">已答對 ' + qz.right + " 詞</span>" +
+              '<button class="btn primary" data-act="vcQuizNext">' + (qz.i === qz.list.length - 1 ? "查看速測結果" : "下一詞 →") + "</button></div>"
+          : "") +
+      "</div></div>";
+  }
+
+  function renderVocabList() {
+    const base = vocabFiltered();
+    const k = (VC.search || "").trim().toLowerCase();
+    const rows = k
+      ? base.filter((v) => (v.en + " " + v.zh + " " + (v.hint || "") + " " + (v.ex || "") + " " + v.cat).toLowerCase().indexOf(k) >= 0)
+      : base;
+
+    return '<div class="card pad" style="margin-bottom:12px">' +
+      '<div class="row" style="flex-wrap:wrap">' +
+        '<div class="search" style="max-width:460px"><span class="ic">⌕</span><input id="vcSearch" type="search" value="' + esc(VC.search || "") + '" placeholder="搜尋英文、中文、查冊寫法（如 Assignment、按揭、DMC）…"></div>' +
+        '<span class="spacer"></span>' +
+        '<span class="tiny muted num" id="vcListCnt">顯示 ' + rows.length + " / " + base.length + " 詞</span>" +
+      "</div></div>" +
+      '<div class="card" id="vcListBox" style="overflow:hidden">' + renderVocabListRows(rows) + "</div>";
+  }
+
+  function renderVocabListRows(rows) {
+    if (!rows.length) {
+      return '<div class="empty"><div class="big">⌕</div>沒有符合條件的詞彙，試試清除關鍵字或更改分類。</div>';
+    }
+    return rows.map((v) => {
+      const st = vocabState(v.id);
+      const isDone = st === 2;
+      return '<div class="fc-row" data-vid="' + v.id + '">' +
+        '<div class="fc-row-main">' +
+          '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:3px">' +
+            '<span class="pill gray">' + esc(v.cat) + "</span>" +
+            (v.book ? '<span class="pill gold">★ 課本常用詞</span>' : "") +
+            (st === 1 ? '<span class="pill red">需重溫</span>' : "") +
+          "</div>" +
+          '<div class="fc-row-en">' + esc(v.en) + "</div>" +
+          '<div class="fc-row-zh">' + esc(v.zh) + "</div>" +
+          '<div class="small sub" style="margin-top:4px">' + md(v.hint || "") + "</div>" +
+          (v.ex ? '<div class="tiny mono muted" style="margin-top:4px">例：' + esc(v.ex) + "</div>" : "") +
+        "</div>" +
+        '<div class="fc-row-acts">' +
+          '<button class="fc-speak" data-act="vcSpeak" data-en="' + esc(v.en) + '">🔊 朗讀</button>' +
+          '<button class="btn sm ' + (isDone ? "fc-btn-ok" : "") + '" data-act="vcToggleMaster" data-vid="' + v.id + '">' + (isDone ? "✓ 已掌握" : "標記已掌握") + "</button>" +
+        "</div></div>";
+    }).join("");
+  }
+
+  function vcFlip() {
+    if (!VC || VC.mode !== "card" || !VC.queue[VC.i]) return;
+    VC.flipped = !VC.flipped;
+    renderVocab();
+    if (VC.flipped && VC.autoSpeak && VC.dir === "zh2en") {
+      speakEn(VC.queue[VC.i].en);
+    }
+  }
+  function vcRate(level) {
+    if (!VC || VC.mode !== "card" || !VC.queue[VC.i]) return;
+    const v = VC.queue[VC.i];
+    if (level === "ok") {
+      setVocabState(v.id, 2);
+      VC.session.ok++;
+    } else if (level === "mid") {
+      setVocabState(v.id, 1);
+      VC.session.mid++;
+    } else {
+      setVocabState(v.id, 1);
+      VC.session.bad++;
+      VC.session.badIds.push(v.id);
+      // 幾張後自動再次出現，強化記憶
+      const ahead = VC.queue.slice(VC.i + 1);
+      if (!ahead.some((x) => x.id === v.id)) {
+        const pos = Math.min(VC.queue.length, VC.i + 4);
+        VC.queue.splice(pos, 0, v);
+        toast("已排入幾張後再次重溫", 1400);
+      }
+    }
+    VC.i++;
+    VC.flipped = false;
+    renderVocab();
+    if (VC.autoSpeak && VC.dir === "en2zh" && VC.queue[VC.i]) speakEn(VC.queue[VC.i].en);
+  }
+  function vcPrev() {
+    if (!VC || VC.mode !== "card" || VC.i <= 0) return;
+    VC.i--;
+    VC.flipped = false;
+    renderVocab();
+  }
+  function vcNext() {
+    if (!VC || VC.mode !== "card" || VC.i >= VC.queue.length) return;
+    VC.i++;
+    VC.flipped = false;
+    renderVocab();
+    if (VC.autoSpeak && VC.dir === "en2zh" && VC.queue[VC.i]) speakEn(VC.queue[VC.i].en);
+  }
+
+  function bindVocabEvents() {
+    const modes = $("#vcModes");
+    if (modes) modes.onclick = (e) => {
+      const b = e.target.closest("[data-vc-mode]"); if (!b) return;
+      VC.mode = b.dataset.vcMode;
+      if (VC.mode === "card" && !VC.queue.length) vcBuildQueue(false);
+      if (VC.mode === "quiz") vcStartQuiz();
+      renderVocab();
+    };
+    const scopes = $("#vcScopes");
+    if (scopes) scopes.onclick = (e) => {
+      const b = e.target.closest("[data-vc-scope]"); if (!b) return;
+      VC.scope = b.dataset.vcScope;
+      if (VC.mode === "card") vcBuildQueue(false);
+      else if (VC.mode === "quiz") vcStartQuiz();
+      renderVocab();
+    };
+    const mast = $("#vcMastery");
+    if (mast) mast.onclick = (e) => {
+      const b = e.target.closest("[data-vc-m]"); if (!b) return;
+      VC.mastery = b.dataset.vcM;
+      if (VC.mode === "card") vcBuildQueue(false);
+      renderVocab();
+    };
+    const qsize = $("#vcQSize");
+    if (qsize) qsize.onclick = (e) => {
+      const b = e.target.closest("[data-vc-qsize]"); if (!b) return;
+      VC.quizSize = Number(b.dataset.vcQsize) || 10;
+      vcStartQuiz();
+      renderVocab();
+    };
+    const card = $("#vcCard");
+    if (card) card.onclick = (e) => {
+      if (e.target.closest("[data-act='vcSpeak']")) return;
+      vcFlip();
+    };
+    const qopts = $("#vcQuizOpts");
+    if (qopts) qopts.onclick = (e) => {
+      const b = e.target.closest("[data-qopt]"); if (!b || !VC.quiz) return;
+      const cur = VC.quiz.list[VC.quiz.i];
+      if (!cur || cur.picked !== null) return;
+      const idx = Number(b.dataset.qopt);
+      cur.picked = idx;
+      if (cur.opts[idx].ok) {
+        VC.quiz.right++;
+        if (vocabState(cur.v.id) !== 2) setVocabState(cur.v.id, 2);
+        else { touchStreak(); save(); }
+      } else {
+        VC.quiz.wrongIds.push(cur.v.id);
+        setVocabState(cur.v.id, 1);
+      }
+      renderVocab();
+    };
+    const search = $("#vcSearch");
+    if (search) search.addEventListener("input", (e) => {
+      VC.search = e.target.value;
+      const base = vocabFiltered();
+      const k = VC.search.trim().toLowerCase();
+      const rows = k
+        ? base.filter((v) => (v.en + " " + v.zh + " " + (v.hint || "") + " " + (v.ex || "") + " " + v.cat).toLowerCase().indexOf(k) >= 0)
+        : base;
+      const box = $("#vcListBox"); if (box) box.innerHTML = renderVocabListRows(rows);
+      const cnt = $("#vcListCnt"); if (cnt) cnt.textContent = "顯示 " + rows.length + " / " + base.length + " 詞";
+    });
   }
 
   /* ------------------------------ 模擬考試 ------------------------------ */
@@ -23544,8 +24626,9 @@ window.FORMS = [
 
   function toolTerms() {
     $("#toolBody").innerHTML =
-      '<div class="card pad"><h3 style="font-size:15px">術語對照表</h3>' +
-      '<p class="sub small" style="margin-top:4px">考試以中文出題，但法例、查冊與表格常用英文原詞。熟悉英文對照有助理解個案。</p>' +
+      '<div class="card pad"><div class="between" style="flex-wrap:wrap;gap:10px"><div><h3 style="font-size:15px">術語對照表</h3>' +
+      '<p class="sub small" style="margin-top:4px">考試以中文出題，但法例、查冊與表格常用英文原詞。熟悉英文對照有助理解個案。</p></div>' +
+      '<a class="btn sm primary" href="#/vocab">🃏 打開英文詞彙閃卡（' + VOCAB.length + ' 詞）→</a></div>' +
       '<div class="search" style="max-width:420px;margin-top:10px"><span class="ic">⌕</span><input id="termFind" placeholder="搜尋中英文術語…"></div></div>' +
       '<div class="card pad" style="margin-top:14px;padding:0;overflow:hidden"><table class="tb" style="margin:0"><thead><tr><th style="width:26%">中文</th><th style="width:26%">English</th><th>說明</th></tr></thead>' +
       '<tbody id="termRows">' + TERMS.map((x) => '<tr data-k="' + esc((x.zh + " " + x.en + " " + x.d).toLowerCase()) + '"><td><b>' + esc(x.zh) + "</b></td><td><span class=\"en\">" + esc(x.en) + "</span></td><td>" + md(x.d) + "</td></tr>").join("") + "</tbody></table></div>";
@@ -23592,13 +24675,16 @@ window.FORMS = [
     const totalC = seen.reduce((s, k) => s + S.stats[k].c, 0);
     const acc = totalA ? Math.round(totalC / totalA * 100) : 0;
     const wrongQ = BANK.filter((q) => { const st = S.stats[q.id]; return st && st.w > st.c; });
+    const vDone = VOCAB.filter((v) => vocabState(v.id) === 2).length;
+    const vBookAll = VOCAB.filter((v) => v.book);
+    const vBookDone = vBookAll.filter((v) => vocabState(v.id) === 2).length;
 
     $("#view").innerHTML =
       '<div class="grid g4">' +
         stat("已練習題目", seen.length + " / " + BANK.length, "覆蓋率 " + Math.round(seen.length / Math.max(1, BANK.length) * 100) + "%") +
         stat("總作答次數", totalA, "含重複練習") +
         stat("整體正確率", acc + "%", acc >= 60 ? "達合格水平" : "仍需努力") +
-        stat("學習日數", (S.streak.days || []).length, "連續學習有助記憶") +
+        stat("英文詞彙掌握", vDone + " / " + VOCAB.length, "課本必背 " + vBookDone + " / " + vBookAll.length + " · 學習 " + (S.streak.days || []).length + " 日") +
       "</div>" +
       '<div class="grid g2" style="margin-top:14px;align-items:start">' +
         '<div class="card pad"><h3 style="font-size:15px;margin-bottom:10px">各部份掌握度</h3>' +
@@ -23634,7 +24720,7 @@ window.FORMS = [
     $("#view").innerHTML =
       '<div class="card pad" style="margin-bottom:14px">' +
         '<div class="between"><div><h3 style="font-size:15.5px">☁ 跨裝置雲端同步（電腦 · 平板 · 手機）</h3>' +
-          '<p class="small sub" style="margin:4px 0 0">使用你自己的私人 GitHub Gist 免費同步刷題統計、錯題本、已讀筆記與模擬考成績，多裝置自動智能合併、互不覆蓋。</p></div>' +
+          '<p class="small sub" style="margin:4px 0 0">使用你自己的私人 GitHub Gist 免費同步刷題統計、錯題本、已讀筆記、英文詞彙閃卡與模擬考成績，多裝置自動智能合併、互不覆蓋。</p></div>' +
           statusPill + "</div>" +
         (synced
           ? '<div class="callout tip" style="margin-top:12px"><div class="ct">◆ 同步狀態</div>' +
@@ -23797,6 +24883,10 @@ window.FORMS = [
     TERMS.forEach((t) => {
       if ((t.zh + t.en + t.d).toLowerCase().indexOf(q) >= 0) hits.push({ t: "術語", x: t.zh + "（" + t.en + "）", h: "#/tools/terms" });
     });
+    VOCAB.forEach((v) => {
+      if ((v.en + " " + v.zh + " " + (v.hint || "") + " " + (v.ex || "")).toLowerCase().indexOf(q) >= 0)
+        hits.push({ t: "英文詞彙", x: v.en + " — " + v.zh, h: "#/vocab?q=" + encodeURIComponent(v.en) });
+    });
     CIRCULARS.forEach((c) => {
       const txt = (c.no + " " + c.title + " " + (c.points || []).join(" ")).toLowerCase();
       if (txt.indexOf(q) >= 0) hits.push({ t: "通告", x: c.no + "　" + c.title, h: "#/circulars/" + encodeURIComponent(c.no) });
@@ -23876,6 +24966,63 @@ window.FORMS = [
     }
     if (act === "backPractice") { PR = null; return viewPracticeSetup(); }
     if (act === "backMock") { if (MK) { clearInterval(MK._t); MK = null; } return viewMockSetup(); }
+    if (act === "vcSpeak") { e.stopPropagation(); speakEn(t.dataset.en); return; }
+    if (act === "vcFlip") return vcFlip();
+    if (act === "vcRate") return vcRate(t.dataset.r);
+    if (act === "vcPrev") return vcPrev();
+    if (act === "vcNext") return vcNext();
+    if (act === "vcDir") {
+      VC.dir = VC.dir === "en2zh" ? "zh2en" : "en2zh";
+      VC.flipped = false;
+      if (VC.mode === "quiz") vcStartQuiz();
+      renderVocab();
+      return;
+    }
+    if (act === "vcAutoSpeak") {
+      VC.autoSpeak = !VC.autoSpeak;
+      renderVocab();
+      toast(VC.autoSpeak ? "已開啟自動英文發音" : "已關閉自動英文發音");
+      return;
+    }
+    if (act === "vcShuffle") { vcBuildQueue(true); renderVocab(); toast("已重新洗牌"); return; }
+    if (act === "vcResetFilter") { VC.scope = "all"; VC.mastery = "all"; vcBuildQueue(false); renderVocab(); return; }
+    if (act === "vcRetryBad") {
+      const ids = new Set(VC.session.badIds || []);
+      const list = VOCAB.filter((v) => ids.has(v.id));
+      if (!list.length) return;
+      VC.queue = shuffleArr(list); VC.i = 0; VC.flipped = false;
+      VC.session = { ok: 0, mid: 0, bad: 0, badIds: [] };
+      renderVocab();
+      return;
+    }
+    if (act === "vcGoQuiz") { VC.mode = "quiz"; vcStartQuiz(); renderVocab(); return; }
+    if (act === "vcNewQuiz") { vcStartQuiz(); renderVocab(); return; }
+    if (act === "vcQuizNext") {
+      if (!VC.quiz) return;
+      if (VC.quiz.i >= VC.quiz.list.length - 1) VC.quiz.finished = true;
+      else VC.quiz.i++;
+      renderVocab();
+      return;
+    }
+    if (act === "vcRetryQuizWrong") {
+      if (!VC.quiz) return;
+      const ids = new Set(VC.quiz.wrongIds || []);
+      const list = VOCAB.filter((v) => ids.has(v.id));
+      if (list.length) vcStartQuiz(list);
+      renderVocab();
+      return;
+    }
+    if (act === "vcBackCard") { VC.mode = "card"; vcBuildQueue(false); renderVocab(); return; }
+    if (act === "vcToggleMaster") {
+      const vid = t.dataset.vid;
+      if (!vid) return;
+      const sy = window.scrollY;
+      const next = vocabState(vid) === 2 ? 0 : 2;
+      setVocabState(vid, next);
+      renderVocab();
+      window.scrollTo(0, sy);
+      return;
+    }
     if (act === "openDoc") return openDocModal(t.dataset.doc);
     if (act === "openInlineDoc") return openInlineDocModal();
     if (act === "toggleZh") {
@@ -23931,6 +25078,29 @@ window.FORMS = [
       if (idx >= 0) { const opts = $$("#opts .opt"); if (opts[idx]) opts[idx].click(); }
       if (e.key === "ArrowRight") { const b = $('[data-act="mkNext"]'); if (b) b.click(); }
       if (e.key === "ArrowLeft") { const b = $('[data-act="mkPrev"]'); if (b) b.click(); }
+    }
+    if (!PR && !MK && $("#vcStage") && VC && VC.mode === "card") {
+      const tag = e.target && e.target.tagName;
+      if (e.key === " " || e.key === "Enter") {
+        if (tag !== "BUTTON" && tag !== "A" && tag !== "SELECT") {
+          e.preventDefault();
+          vcFlip();
+        }
+      } else if (VC.flipped && (e.key === "1" || e.key === "2" || e.key === "3")) {
+        vcRate(e.key === "1" ? "bad" : e.key === "2" ? "mid" : "ok");
+      } else if (e.key === "ArrowLeft") {
+        vcPrev();
+      } else if (e.key === "ArrowRight") {
+        vcNext();
+      } else if (k === "S") {
+        const cur = VC.queue[VC.i];
+        if (cur && (VC.dir === "en2zh" || VC.flipped)) speakEn(cur.en);
+      }
+    }
+    if (!PR && !MK && $("#vcStage") && VC && VC.mode === "quiz" && VC.quiz && !VC.quiz.finished) {
+      const idx = LETTERS.indexOf(k);
+      if (idx >= 0) { const opts = $$("#vcQuizOpts .opt"); if (opts[idx] && !opts[idx].classList.contains("dis")) opts[idx].click(); }
+      if (e.key === "Enter") { const nb = $('[data-act="vcQuizNext"]'); if (nb) nb.click(); }
     }
   });
 
